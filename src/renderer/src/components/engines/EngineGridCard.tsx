@@ -1,7 +1,7 @@
 // Copyright (c) 2026 NeelFrostrain. All rights reserved.
 import type { FC, ReactElement, KeyboardEvent } from 'react'
 import { useState, useRef, memo, useCallback, useEffect, lazy, Suspense } from 'react'
-import { Play, FolderOpen, XCircle, Pencil, Settings2, Database, Clock } from 'lucide-react'
+import { FolderOpen, XCircle, Pencil, Settings2, Database, Clock } from 'lucide-react'
 import type { EngineCardProps } from '../../types'
 import { generateGradient } from '@renderer/utils/generateGradient'
 
@@ -116,6 +116,10 @@ const EngineGridCard: FC<EngineGridCardComponentProps> = memo(
           onMouseLeave={() => setHovered(false)}
           onClick={() => {
             if (!editingAlias && !launching) handleLaunch()
+          }}
+          onContextMenu={(e) => {
+            e.preventDefault()
+            if (!editingAlias) onOpenDir(directoryPath)
           }}
         >
           {/* ── Bright Vivid Background Gradient (No permanent dark tint) ── */}
@@ -295,50 +299,22 @@ const EngineGridCard: FC<EngineGridCardComponentProps> = memo(
             )}
           </div>
 
-          {/* ── Hover Overlay with Action Buttons (Hover Only) ──────────── */}
+          {/* ── Hover Overlay (matching ProjectCardGrid) ────────────────── */}
           <div
-            className="absolute bottom-0 inset-x-0 z-20 px-2.5 py-2.5 flex items-center gap-2 bg-linear-to-t from-black/95 via-black/85 to-transparent"
+            className="absolute bottom-0 inset-x-0 z-20 flex items-center justify-between px-3 gap-2 py-3 bg-linear-to-t from-black/85 to-transparent pointer-events-none"
             style={{
               opacity: hovered && !launching && !editingAlias ? 1 : 0,
               transform:
-                hovered && !launching && !editingAlias ? 'translateY(0)' : 'translateY(12px)',
-              transition: 'opacity 0.18s ease, transform 0.18s ease',
-              pointerEvents: hovered && !launching && !editingAlias ? 'auto' : 'none'
+                hovered && !launching && !editingAlias ? 'translateY(0)' : 'translateY(16px)',
+              transition: 'opacity 0.18s ease, transform 0.18s ease'
             }}
           >
-            <button
-              onClick={(e) => {
-                e.stopPropagation()
-                onOpenDir(directoryPath)
-              }}
-              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded transition-all cursor-pointer bg-white/15 hover:bg-white/25 text-white border border-white/15 backdrop-blur-md"
-              style={{ borderRadius: 'calc(var(--radius) * 0.75)' }}
-              title={directoryPath}
+            <p
+              className="w-full text-center text-xs opacity-60 text-white select-none whitespace-nowrap"
+              title="Left-click: Launch Unreal Engine | Right-click: Open engine directory"
             >
-              <FolderOpen size={12} />
-              Directory
-            </button>
-            <button
-              onClick={(e) => {
-                e.stopPropagation()
-                handleLaunch()
-              }}
-              disabled={launching}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-bold rounded text-white transition-all ${
-                launching
-                  ? 'cursor-not-allowed'
-                  : 'cursor-pointer hover:brightness-110 hover:scale-[1.02]'
-              } ease-in-out duration-100`}
-              style={{
-                borderRadius: 'calc(var(--radius) * 0.75)',
-                backgroundColor: 'var(--color-accent)',
-                boxShadow: '0 2px 10px color-mix(in srgb, var(--color-accent) 45%, transparent)'
-              }}
-              title="Launch Engine"
-            >
-              <Play size={12} className={launching ? 'animate-pulse' : ''} />
-              {launching ? 'Launching…' : 'Launch'}
-            </button>
+              L-Click: Launch | R-Click: Dir
+            </p>
           </div>
 
           {/* ── Launching Overlay (matching ProjectCardGrid) ─────────────── */}
