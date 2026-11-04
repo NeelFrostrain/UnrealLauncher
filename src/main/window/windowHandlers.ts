@@ -76,8 +76,17 @@ export function setupWindowEventHandlers(mainWindow: BrowserWindow): void {
     enableForegroundMode(mainWindow)
   })
 
+  mainWindow.on('blur', () => {
+    if (!mainWindow.isDestroyed() && !mainWindow.webContents.isDestroyed()) {
+      mainWindow.webContents.send('app:window-blur')
+    }
+  })
+
   mainWindow.on('focus', () => {
     enableForegroundMode(mainWindow)
+    if (!mainWindow.isDestroyed() && !mainWindow.webContents.isDestroyed()) {
+      mainWindow.webContents.send('app:window-focus')
+    }
   })
 }
 

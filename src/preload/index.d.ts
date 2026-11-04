@@ -462,6 +462,8 @@ declare global {
         config: LaunchConfig
       ) => Promise<{ success: boolean; error?: string }>
       onOpenCommandPalette: (callback: () => void) => () => void
+      onWindowFocus: (callback: () => void) => () => void
+      onWindowBlur: (callback: () => void) => () => void
       onPaletteNavigate: (callback: (route: string) => void) => () => void
       onPaletteAction: (callback: (commandId: string) => void) => () => void
       onSnapshotProgress: (

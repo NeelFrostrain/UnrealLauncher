@@ -236,6 +236,20 @@ if (process.contextIsolated) {
           ipcRenderer.removeListener('open-command-palette', listener)
         }
       },
+      onWindowFocus: (callback: () => void): (() => void) => {
+        const listener = (): void => callback()
+        ipcRenderer.on('app:window-focus', listener)
+        return (): void => {
+          ipcRenderer.removeListener('app:window-focus', listener)
+        }
+      },
+      onWindowBlur: (callback: () => void): (() => void) => {
+        const listener = (): void => callback()
+        ipcRenderer.on('app:window-blur', listener)
+        return (): void => {
+          ipcRenderer.removeListener('app:window-blur', listener)
+        }
+      },
       // Push events from the palette window (routed via main process)
       onPaletteNavigate: (callback: (route: string) => void): (() => void) => {
         const listener = (_event: Electron.IpcRendererEvent, route: string): void => callback(route)

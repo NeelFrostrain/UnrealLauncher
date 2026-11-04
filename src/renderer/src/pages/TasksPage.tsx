@@ -74,7 +74,11 @@ export default function TasksPage(): React.ReactElement {
     onFocusSearch: () => {
       if (!searchOpen) setSearchOpen(true)
     },
-    onRefresh: () => loadProcesses()
+    onRefresh: () => {
+      if (!loading) {
+        loadProcesses()
+      }
+    }
   })
 
   useEffect(() => {

@@ -33,6 +33,51 @@ export function useGlobalShortcuts(handlers: GlobalShortcutHandlers = {}): void 
     handlersRef.current = handlers
   }, [handlers])
 
+  // Auto-refresh when the window regains focus after moving away from the app
+  const hasBlurredRef = useRef<boolean>(false)
+  const lastFocusRefreshRef = useRef<number>(Date.now())
+
+  useEffect(() => {
+    const handleBlur = (): void => {
+      hasBlurredRef.current = true
+    }
+
+    const handleFocus = (): void => {
+      if (!hasBlurredRef.current) return
+      if (!handlersRef.current.onRefresh) return
+      const now = Date.now()
+      // Throttle focus refreshes to avoid repeated triggers if focus events arrive in bursts
+      if (now - lastFocusRefreshRef.current < 1500) return
+      lastFocusRefreshRef.current = now
+      hasBlurredRef.current = false
+      handlersRef.current.onRefresh()
+    }
+
+    window.addEventListener('blur', handleBlur)
+    window.addEventListener('focus', handleFocus)
+
+    const handleVisibilityChange = (): void => {
+      if (document.visibilityState === 'hidden') {
+        handleBlur()
+      } else if (document.visibilityState === 'visible') {
+        handleFocus()
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
+    const unsubFocus = window.electronAPI?.onWindowFocus?.(handleFocus)
+    const unsubBlur = window.electronAPI?.onWindowBlur?.(handleBlur)
+
+    return () => {
+      window.removeEventListener('blur', handleBlur)
+      window.removeEventListener('focus', handleFocus)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      unsubFocus?.()
+      unsubBlur?.()
+    }
+  }, [])
+
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
       const ctrl = e.ctrlKey || e.metaKey
