@@ -697,21 +697,15 @@ export default function ProjectCompilerDialog({
   const dialogTabs: TabItem<TabType>[] = [
     {
       id: 'build',
-      label: 'Build & Debug Operations',
-      icon: <Hammer size={14} />,
-      accent: 'var(--color-accent)'
+      label: 'Build & Debug Operations'
     },
     {
       id: 'files',
-      label: `Source Files (${scanResult?.totalFilesCount || 0})`,
-      icon: <FileCode2 size={14} />,
-      accent: '#3b82f6'
+      label: `Source Files (${scanResult?.totalFilesCount || 0})`
     },
     {
       id: 'monitor',
-      label: 'Debug & Compile Monitor',
-      icon: <Activity size={14} />,
-      accent: '#10b981'
+      label: 'Debug & Compile Monitor'
     }
   ]
 

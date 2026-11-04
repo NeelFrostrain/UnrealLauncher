@@ -1,7 +1,6 @@
 // Copyright (c) 2026 NeelFrostrain. All rights reserved.
 
 import { useEffect, useRef, useLayoutEffect, useState, lazy, Suspense } from 'react'
-import { FolderOpen, Star } from 'lucide-react'
 import PageWrapper from '../layout/PageWrapper'
 import ProjectsToolbar from '../components/projects/ProjectsToolbar'
 import { ProjectsContent } from '../components/projects/ProjectsContent'
@@ -50,8 +49,8 @@ const ProjectsPage = (): React.ReactElement => {
     <PageWrapper>
       <ProjectsToolbar
         tabs={[
-          { id: 'all', label: 'All', icon: <FolderOpen size={11} /> },
-          { id: 'favorites', label: 'Favorites', icon: <Star size={11} /> }
+          { id: 'all', label: 'All' },
+          { id: 'favorites', label: 'Favorites' }
         ]}
         currentTab={state.currentTab}
         searchOpen={state.searchOpen}

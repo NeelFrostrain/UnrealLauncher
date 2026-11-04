@@ -2,7 +2,6 @@
 import React, { useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  FileText,
   Shield,
   Building2,
   ExternalLink,
@@ -123,18 +122,15 @@ export function LegalModal({
   const tabs: TabItem<LegalTabType>[] = [
     {
       id: 'terms',
-      label: `Terms of Service (v${TERMS_VERSION})`,
-      icon: <FileText size={14} />
+      label: `Terms of Service (v${TERMS_VERSION})`
     },
     {
       id: 'privacy',
-      label: `Privacy Policy (v${PRIVACY_VERSION})`,
-      icon: <Shield size={14} />
+      label: `Privacy Policy (v${PRIVACY_VERSION})`
     },
     {
       id: 'company',
-      label: 'Company & Ownership',
-      icon: <Building2 size={14} />
+      label: 'Company & Ownership'
     }
   ]
 

@@ -7,10 +7,7 @@ import {
   MessageCircle,
   AlertTriangle,
   ExternalLink,
-  Activity,
   HardDrive,
-  Cpu,
-  Layers,
   Sparkles,
   Terminal,
   CheckCircle2,
@@ -103,11 +100,11 @@ export const AboutPage = ({ modal = false }: { modal?: boolean }): React.ReactEl
   ]
 
   const TABS: TabItem<TabType>[] = [
-    { id: 'overview', label: 'Overview', icon: <Sparkles size={14} /> },
-    { id: 'features', label: 'Feature Directory', icon: <Activity size={14} /> },
-    { id: 'architecture', label: 'Architecture & IPC', icon: <Layers size={14} /> },
-    { id: 'tech', label: 'Tech Stack', icon: <Cpu size={14} /> },
-    { id: 'storage', label: 'Storage & Links', icon: <HardDrive size={14} /> }
+    { id: 'overview', label: 'Overview' },
+    { id: 'features', label: 'Feature Directory' },
+    { id: 'architecture', label: 'Architecture & IPC' },
+    { id: 'tech', label: 'Tech Stack' },
+    { id: 'storage', label: 'Storage & Links' }
   ]
 
   const content = (

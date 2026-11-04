@@ -40,7 +40,7 @@ export function Tabs<T extends string = string>({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(tab.id)}
-            className="flex items-center gap-2 px-2 py-1 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer hover:text-[var(--color-text-primary)]"
+            className="flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer hover:text-[var(--color-text-primary)]"
             style={{
               color: isActive ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
               backgroundColor: isActive
@@ -52,16 +52,6 @@ export function Tabs<T extends string = string>({
                 : '1px solid transparent'
             }}
           >
-            {tab.icon && (
-              <span
-                className="transition-colors duration-200"
-                style={{
-                  color: isActive ? tab.accent || 'var(--color-accent)' : 'var(--color-text-muted)'
-                }}
-              >
-                {tab.icon}
-              </span>
-            )}
             {tab.label}
           </button>
         )

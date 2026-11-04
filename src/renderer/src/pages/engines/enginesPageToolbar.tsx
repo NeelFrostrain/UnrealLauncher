@@ -5,10 +5,8 @@ import {
   Plus,
   RefreshCw,
   Zap,
-  ShoppingBag,
   ChevronDown,
   Check,
-  Store,
   Activity,
   Hammer,
   ArrowDown,
@@ -43,10 +41,10 @@ interface EnginesPageToolbarProps {
   onDropdownToggle: (open: boolean) => void
 }
 
-const TABS: { id: EngineTab; label: string; icon: React.ReactNode }[] = [
-  { id: 'engines', label: 'Installed', icon: <Zap size={11} /> },
-  { id: 'plugins', label: 'Plugins', icon: <ShoppingBag size={11} /> },
-  { id: 'fab', label: 'Fab', icon: <Store size={11} /> }
+const TABS: { id: EngineTab; label: string }[] = [
+  { id: 'engines', label: 'Installed' },
+  { id: 'plugins', label: 'Plugins' },
+  { id: 'fab', label: 'Fab' }
 ]
 
 /**

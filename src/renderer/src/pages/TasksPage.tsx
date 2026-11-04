@@ -1,6 +1,5 @@
 // Copyright (c) 2026 NeelFrostrain. All rights reserved.
 import React, { useEffect, useState, useCallback } from 'react'
-import { Activity, Cpu, HardDrive, Layers } from 'lucide-react'
 import { useToast } from '../components/ui/ToastContext'
 import PageWrapper from '../layout/PageWrapper'
 import TasksToolbar from '../components/tasks/TasksToolbar'
@@ -174,10 +173,10 @@ export default function TasksPage(): React.ReactElement {
   }
 
   const tabs = [
-    { id: 'all' as ProcessFilterType, label: 'All', icon: <Layers size={11} /> },
-    { id: 'editors' as ProcessFilterType, label: 'Editors', icon: <Activity size={11} /> },
-    { id: 'builds' as ProcessFilterType, label: 'Builds', icon: <Cpu size={11} /> },
-    { id: 'services' as ProcessFilterType, label: 'Services', icon: <HardDrive size={11} /> }
+    { id: 'all' as ProcessFilterType, label: 'All' },
+    { id: 'editors' as ProcessFilterType, label: 'Editors' },
+    { id: 'builds' as ProcessFilterType, label: 'Builds' },
+    { id: 'services' as ProcessFilterType, label: 'Services' }
   ]
 
   return (
