@@ -95,7 +95,7 @@ const Titlebar = (): React.ReactElement => {
           <div className="flex items-center h-full gap-0.5 px-1" style={noDrag}>
             <button
               onClick={() => setFeedbackOpen(true)}
-              className="flex items-center gap-1.5 h-7 px-2.5 text-[11px] font-medium cursor-pointer transition-colors"
+              className="group flex items-center h-7 px-2 text-[11px] font-medium cursor-pointer transition-colors"
               style={{
                 borderRadius: 'var(--radius)',
                 color: 'var(--color-text-muted)',
@@ -107,30 +107,33 @@ const Titlebar = (): React.ReactElement => {
               onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
               title="Feedback"
             >
-              <MessageSquarePlus size={13} />
-              Feedback
+              <MessageSquarePlus size={13} className="shrink-0" />
+              <span className="max-w-0 overflow-hidden opacity-0 group-hover:max-w-[64px] group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-200 whitespace-nowrap">
+                Feedback
+              </span>
             </button>
             <button
               onClick={() => window.electronAPI.openExternal(config.discordInvite)}
-              className="flex items-center gap-1.5 h-7 px-2.5 text-[11px] font-semibold cursor-pointer transition-colors"
+              className="group flex items-center h-7 px-2 text-[11px] font-medium cursor-pointer transition-colors"
               style={{
                 borderRadius: 'var(--radius)',
-                color: '#7289da',
+                color: 'var(--color-text-muted)',
                 backgroundColor: 'transparent'
               }}
               onMouseEnter={(e) =>
-                (e.currentTarget.style.backgroundColor =
-                  'color-mix(in srgb, #5865F2 10%, transparent)')
+                (e.currentTarget.style.backgroundColor = 'var(--color-surface-card)')
               }
               onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
               title="Join Discord"
             >
-              <MessageCircle size={13} />
-              Discord
+              <MessageCircle size={13} className="shrink-0" />
+              <span className="max-w-0 overflow-hidden opacity-0 group-hover:max-w-[56px] group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-200 whitespace-nowrap">
+                Discord
+              </span>
             </button>
             <button
               onClick={() => setSupportOpen(true)}
-              className="flex items-center gap-1.5 h-7 px-2.5 text-[11px] font-semibold cursor-pointer transition-colors"
+              className="group flex items-center h-7 px-2 text-[11px] font-semibold cursor-pointer transition-colors"
               style={{
                 borderRadius: 'var(--radius)',
                 color: '#ec4899',
@@ -143,8 +146,10 @@ const Titlebar = (): React.ReactElement => {
               onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
               title="Support & Donations"
             >
-              <Heart size={13} fill="currentColor" />
-              Support
+              <Heart size={13} fill="currentColor" className="shrink-0" />
+              <span className="max-w-0 overflow-hidden opacity-0 group-hover:max-w-[56px] group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-200 whitespace-nowrap">
+                Support
+              </span>
             </button>
             {/* Divider */}
             <div className="w-px h-4 mx-1" style={{ backgroundColor: 'var(--color-border)' }} />

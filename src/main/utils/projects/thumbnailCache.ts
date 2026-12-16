@@ -1,7 +1,7 @@
 // Copyright (c) 2026 NeelFrostrain. All rights reserved.
 import { app, nativeImage } from 'electron'
 import crypto from 'crypto'
-import fs from 'fs'
+import { promises as fsPromises } from 'fs'
 import path from 'path'
 import { getNative } from '../native'
 
@@ -35,14 +35,20 @@ export function getThumbnailCacheRoot(): string {
   return getThumbnailCacheDir()
 }
 
-export function cacheProjectThumbnail(thumbnailPath: string | null | undefined): string | null {
+export async function cacheProjectThumbnailAsync(
+  thumbnailPath: string | null | undefined
+): Promise<string | null> {
   if (!thumbnailPath) return null
 
   try {
-    if (!fs.existsSync(thumbnailPath)) return thumbnailPath
-    const stats = fs.statSync(thumbnailPath)
+    const stats = await fsPromises.stat(thumbnailPath)
     const cachePath = getCachePath(thumbnailPath, stats.mtimeMs)
-    if (fs.existsSync(cachePath)) return cachePath
+    try {
+      await fsPromises.access(cachePath)
+      return cachePath
+    } catch {
+      /* not cached yet */
+    }
 
     const image = nativeImage.createFromPath(thumbnailPath)
     if (image.isEmpty()) return thumbnailPath
@@ -53,8 +59,8 @@ export function cacheProjectThumbnail(thumbnailPath: string | null | undefined):
         ? image.resize({ width: THUMBNAIL_WIDTH, quality: 'good' })
         : image
 
-    fs.mkdirSync(path.dirname(cachePath), { recursive: true })
-    fs.writeFileSync(cachePath, resized.toPNG())
+    await fsPromises.mkdir(path.dirname(cachePath), { recursive: true })
+    await fsPromises.writeFile(cachePath, resized.toPNG())
     return cachePath
   } catch {
     return thumbnailPath

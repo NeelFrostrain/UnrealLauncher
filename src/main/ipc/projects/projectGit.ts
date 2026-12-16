@@ -81,29 +81,43 @@ export function handleProjectGitStatus(projectPath: string): GitStatus {
   return { initialized: true, branch, hasUncommitted: false, ahead: 0, behind: 0, remoteUrl }
 }
 
-export function handleProjectGitStatusBulk(projectPaths: string[]): Record<string, GitStatus> {
-  const native = getNative()
-  if (native?.getGitStatusBulk) {
-    try {
-      const entries = native.getGitStatusBulk(projectPaths)
-      const res: Record<string, GitStatus> = {}
-      for (const entry of entries) {
-        res[entry.path] = {
-          initialized: entry.status.initialized,
-          branch: entry.status.branch,
-          hasUncommitted: entry.status.hasUncommitted,
-          ahead: entry.status.ahead,
-          behind: entry.status.behind,
-          remoteUrl: entry.status.remoteUrl
+export async function handleProjectGitStatusBulk(
+  projectPaths: string[]
+): Promise<Record<string, GitStatus>> {
+  const res: Record<string, GitStatus> = {}
+  const chunkSize = 4
+  for (let i = 0; i < projectPaths.length; i += chunkSize) {
+    const chunk = projectPaths.slice(i, i + chunkSize)
+    const native = getNative()
+    if (native?.getGitStatusBulk) {
+      try {
+        const entries = native.getGitStatusBulk(chunk)
+        for (const entry of entries) {
+          res[entry.path] = {
+            initialized: entry.status.initialized,
+            branch: entry.status.branch,
+            hasUncommitted: entry.status.hasUncommitted,
+            ahead: entry.status.ahead,
+            behind: entry.status.behind,
+            remoteUrl: entry.status.remoteUrl
+          }
+        }
+      } catch {
+        for (const p of chunk) {
+          res[p] = handleProjectGitStatus(p)
         }
       }
-      return res
-    } catch {
-      /* fallback */
+    } else {
+      for (const p of chunk) {
+        res[p] = handleProjectGitStatus(p)
+      }
+    }
+    // Yield to the main event loop between chunks so UI/IPC stays responsive
+    if (i + chunkSize < projectPaths.length) {
+      await new Promise<void>((resolve) => setImmediate(resolve))
     }
   }
-
-  return Object.fromEntries(projectPaths.map((p) => [p, handleProjectGitStatus(p)]))
+  return res
 }
 
 // ── Init ──────────────────────────────────────────────────────────────────────

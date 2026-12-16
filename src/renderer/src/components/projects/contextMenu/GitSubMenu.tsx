@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2026 NeelFrostrain. All rights reserved.
+// Copyright (c) 2026 NeelFrostrain. All rights reserved.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { GitMerge, GitBranch, FileText, Database, GitCommit, Globe, Copy } from 'lucide-react'
@@ -79,7 +79,7 @@ export const GitSubMenu = ({
         {/* Repo init — only show when not yet initialized */}
         {!gitInitialized && (
           <MenuItem
-            icon={<GitMerge size={11} style={{ color: '#a78bfa' }} />}
+            icon={<GitMerge size={13} style={{ color: 'var(--color-text-muted)' }} />}
             label="Initialize Repo"
             sub="git init + LFS + .gitignore"
             onClick={onGitInit}
@@ -89,8 +89,8 @@ export const GitSubMenu = ({
         {gitInitialized && (
           /* Repo status info row — not clickable */
           <div className="flex items-center gap-2 px-2.5 py-1.5 mx-1">
-            <span className="shrink-0 w-3.5 flex items-center justify-center">
-              <GitBranch size={11} style={{ color: '#34d399' }} />
+            <span className="shrink-0 w-4 flex items-center justify-center">
+              <GitBranch size={13} style={{ color: '#34d399' }} />
             </span>
             <span className="flex-1 min-w-0">
               <span
@@ -111,7 +111,7 @@ export const GitSubMenu = ({
         <MenuSeparator />
         {/* Config files */}
         <MenuItem
-          icon={<FileText size={11} style={{ color: '#60a5fa' }} />}
+          icon={<FileText size={13} style={{ color: 'var(--color-text-muted)' }} />}
           label={hasGitignore ? 'Reset .gitignore' : 'Add .gitignore'}
           sub="UE template — ignores Binaries, Saved, etc."
           onClick={handleWriteGitignore}
@@ -119,7 +119,7 @@ export const GitSubMenu = ({
           onClose={onClose}
         />
         <MenuItem
-          icon={<Database size={11} style={{ color: '#34d399' }} />}
+          icon={<Database size={13} style={{ color: 'var(--color-text-muted)' }} />}
           label={hasGitattributes ? 'Reinit Git LFS' : 'Init Git LFS'}
           sub="Track .uasset, .umap, textures with LFS"
           onClick={handleInitLfs}
@@ -131,7 +131,7 @@ export const GitSubMenu = ({
             <MenuSeparator />
             {/* Commit */}
             <MenuItem
-              icon={<GitCommit size={11} style={{ color: '#f59e0b' }} />}
+              icon={<GitCommit size={13} style={{ color: 'var(--color-text-muted)' }} />}
               label="Commit Changes"
               sub="Stage all and commit"
               onClick={onOpenCommit}
@@ -139,7 +139,7 @@ export const GitSubMenu = ({
             />
             {/* Branch */}
             <MenuItem
-              icon={<GitBranch size={11} style={{ color: '#34d399' }} />}
+              icon={<GitBranch size={13} style={{ color: 'var(--color-text-muted)' }} />}
               label="Switch / New Branch"
               sub={`Current: ${gitBranch}`}
               onClick={onOpenBranch}
@@ -150,14 +150,14 @@ export const GitSubMenu = ({
               <>
                 <MenuSeparator />
                 <MenuItem
-                  icon={<Globe size={11} style={{ color: '#60a5fa' }} />}
+                  icon={<Globe size={13} style={{ color: 'var(--color-text-muted)' }} />}
                   label="Open Remote"
                   sub={gitRemoteUrl.replace(/^git@([^:]+):/, 'https://$1/').replace(/\.git$/, '')}
                   onClick={() => window.electronAPI.projectOpenRemote(gitRemoteUrl)}
                   onClose={onClose}
                 />
                 <MenuItem
-                  icon={<Copy size={11} style={{ color: 'var(--color-text-muted)' }} />}
+                  icon={<Copy size={13} style={{ color: 'var(--color-text-muted)' }} />}
                   label="Copy Remote URL"
                   sub="Copy to clipboard"
                   onClick={() => navigator.clipboard.writeText(gitRemoteUrl)}

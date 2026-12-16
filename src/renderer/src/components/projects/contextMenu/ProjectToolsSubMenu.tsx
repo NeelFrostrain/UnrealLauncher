@@ -85,28 +85,28 @@ export const ProjectToolsSubMenu = ({
     >
       <div className="py-1">
         <MenuItem
-          icon={<Settings2 size={11} style={{ color: '#94a3b8' }} />}
+          icon={<Settings2 size={13} style={{ color: 'var(--color-text-muted)' }} />}
           label="Edit Default Config"
           sub="DefaultEngine.ini"
           onClick={() => handleOpenEditor('config')}
           onClose={onClose}
         />
         <MenuItem
-          icon={<FileCode2 size={11} style={{ color: 'var(--color-accent)' }} />}
+          icon={<FileCode2 size={13} style={{ color: 'var(--color-text-muted)' }} />}
           label="Edit .uproject File"
           sub="Open project descriptor"
           onClick={() => handleOpenEditor('uproject')}
           onClose={onClose}
         />
         <MenuItem
-          icon={<ScrollText size={11} style={{ color: '#f59e0b' }} />}
+          icon={<ScrollText size={13} style={{ color: 'var(--color-text-muted)' }} />}
           label="View Logs"
           sub="Tail latest Saved/Logs file"
           onClick={onViewLogs}
           onClose={onClose}
         />
         <MenuItem
-          icon={<Package size={11} style={{ color: '#a78bfa' }} />}
+          icon={<Package size={13} style={{ color: 'var(--color-text-muted)' }} />}
           label="Plugins"
           sub="Enable / disable project plugins"
           onClick={() => {
@@ -117,7 +117,7 @@ export const ProjectToolsSubMenu = ({
           onClose={onClose}
         />
         <MenuItem
-          icon={<Heart size={11} style={{ color: '#ec4899' }} />}
+          icon={<Heart size={13} style={{ color: 'var(--color-text-muted)' }} />}
           label="Health Report"
           sub="Check configuration, size and compatibility"
           onClick={() => {
@@ -128,7 +128,7 @@ export const ProjectToolsSubMenu = ({
           onClose={onClose}
         />
         <MenuItem
-          icon={<Database size={11} style={{ color: '#06b6d4' }} />}
+          icon={<Database size={13} style={{ color: 'var(--color-text-muted)' }} />}
           label="Asset Analyzer"
           sub="Scan categories and detect duplicates"
           onClick={() => {
@@ -139,7 +139,7 @@ export const ProjectToolsSubMenu = ({
           onClose={onClose}
         />
         <MenuItem
-          icon={<Camera size={11} style={{ color: '#f43f5e' }} />}
+          icon={<Camera size={13} style={{ color: 'var(--color-text-muted)' }} />}
           label="Snapshots"
           sub="Backup and restore project state"
           onClick={() => {
@@ -151,7 +151,7 @@ export const ProjectToolsSubMenu = ({
         />
         <MenuSeparator />
         <MenuItem
-          icon={<Trash2 size={11} style={{ color: '#f87171' }} />}
+          icon={<Trash2 size={13} style={{ color: '#f87171' }} />}
           label={cleaning ? 'Cleaning...' : 'Clean Project'}
           sub={cleaning ? 'Removing generated files...' : 'Intermediate, Binaries, Build, Saved'}
           onClick={handleClean}

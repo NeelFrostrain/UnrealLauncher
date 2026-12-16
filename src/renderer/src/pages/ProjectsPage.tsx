@@ -22,7 +22,7 @@ const ProjectsPage = (): React.ReactElement => {
       if (!state.searchOpen) state.toggleSearch()
     },
     onRefresh: () => {
-      if (!state.refreshing && !state.backgroundScanning) {
+      if (!state.refreshing && !state.backgroundScanning && !state.addingProject) {
         state.handleRefreshClick()
       }
     },

@@ -23,7 +23,17 @@ function saveScanCache() {
   try { fs.writeFileSync(CACHE_PATH, JSON.stringify(scanCache), 'utf8'); } catch {}
 }
 function getFolderMtime(dir) {
-  try { return fs.statSync(dir).mtimeMs; } catch { return 0; }
+  try {
+    let sig = fs.statSync(dir).mtimeMs;
+    const items = fs.readdirSync(dir, { withFileTypes: true });
+    for (const item of items) {
+      if (!item.isDirectory() || item.name.startsWith('.') || SKIP_DIRS.has(item.name)) continue;
+      try {
+        sig += fs.statSync(path.join(dir, item.name)).mtimeMs;
+      } catch {}
+    }
+    return sig;
+  } catch { return 0; }
 }
 
 // ── File finders ──────────────────────────────────────────────────────────────
@@ -31,11 +41,12 @@ function getFolderMtime(dir) {
 // Depth 5 was scanning deep into engine/plugin subdirs unnecessarily.
 const SCAN_MAX_DEPTH = 3;
 const SCAN_MAX_FILES = 500;
+const SKIP_DIRS = new Set(['node_modules','.git','Binaries','Intermediate','DerivedDataCache','Saved','Plugins','target','dist','out']);
 
 async function findUprojectFiles(dir) {
   if (native) { try { return await native.findUprojectFiles(dir, SCAN_MAX_DEPTH, SCAN_MAX_FILES); } catch {} }
   const files = []; let count = 0;
-  const SKIP = new Set(['node_modules','.git','Binaries','Intermediate','DerivedDataCache','Saved','Plugins']);
+  const SKIP = SKIP_DIRS;
   async function scan(cur, depth) {
     if (depth > SCAN_MAX_DEPTH || count >= SCAN_MAX_FILES) return;
     try {

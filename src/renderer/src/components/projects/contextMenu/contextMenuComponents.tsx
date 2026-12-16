@@ -73,7 +73,7 @@ export const MenuItem = ({
     }}
   >
     {icon && (
-      <span className="shrink-0 w-3.5 flex items-center justify-center self-start mt-px">
+      <span className="shrink-0 w-4 flex items-center justify-center self-start mt-px">
         {icon}
       </span>
     )}
@@ -157,7 +157,7 @@ export const SubMenuTrigger = ({
       margin: '0 4px'
     }}
   >
-    <span className="shrink-0 w-3.5 flex items-center justify-center">{icon}</span>
+    <span className="shrink-0 w-4 flex items-center justify-center">{icon}</span>
     <span className="flex-1 text-left whitespace-nowrap">{label}</span>
     <ChevronRight size={10} style={{ color: 'var(--color-text-muted)', flexShrink: 0 }} />
   </button>

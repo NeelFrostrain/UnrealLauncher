@@ -8,17 +8,19 @@ import { PROJECT_SCAN_WORKER } from '../../ipc'
 import { getNativeModulePath } from '../native'
 import type { Project } from '../../types'
 import { logger } from '../../logger'
-import { cacheProjectThumbnail } from './thumbnailCache'
+import { cacheProjectThumbnailAsync } from './thumbnailCache'
 
 function getScanCachePath(): string {
   return path.join(app.getPath('userData'), 'save', 'project-scan-cache.json')
 }
 
-function cacheProjectThumbnails(projects: Project[]): Project[] {
-  return projects.map((project) => ({
-    ...project,
-    thumbnail: cacheProjectThumbnail(project.thumbnail)
-  }))
+async function cacheProjectThumbnails(projects: Project[]): Promise<Project[]> {
+  return Promise.all(
+    projects.map(async (project) => ({
+      ...project,
+      thumbnail: await cacheProjectThumbnailAsync(project.thumbnail)
+    }))
+  )
 }
 
 // Prevent concurrent scans using a promise-based approach
@@ -106,7 +108,7 @@ async function _doScanAndMergeProjects(): Promise<Project[]> {
       merged.push(...newProjects)
     }
 
-    const optimized = cacheProjectThumbnails(merged)
+    const optimized = await cacheProjectThumbnails(merged)
     saveProjects(optimized)
     logger.info('project-scan', 'Project scan merged and saved', {
       savedCount: saved.length,
@@ -128,7 +130,7 @@ async function _doScanAndMergeProjects(): Promise<Project[]> {
  */
 export async function loadSavedProjects(): Promise<Project[]> {
   const raw = mergeTracerProjects(loadProjects())
-  const projects = cacheProjectThumbnails(Array.isArray(raw) ? raw : [])
+  const projects = await cacheProjectThumbnails(Array.isArray(raw) ? raw : [])
   logger.info('project', 'Loaded saved projects', { count: projects.length })
   return projects
 }

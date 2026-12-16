@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2026 NeelFrostrain. All rights reserved.
+// Copyright (c) 2026 NeelFrostrain. All rights reserved.
 import { useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { FolderOpen, Terminal, ExternalLink, Copy } from 'lucide-react'
@@ -48,14 +48,14 @@ export const OrganizeSubMenu = ({
     >
       <div className="py-1">
         <MenuItem
-          icon={<FolderOpen size={11} style={{ color: '#f59e0b' }} />}
+          icon={<FolderOpen size={13} style={{ color: 'var(--color-text-muted)' }} />}
           label="Open Folder"
           sub="Open in file explorer"
           onClick={onOpenDir}
           onClose={onClose}
         />
         <MenuItem
-          icon={<Terminal size={11} style={{ color: '#a78bfa' }} />}
+          icon={<Terminal size={13} style={{ color: 'var(--color-text-muted)' }} />}
           label="Open in Terminal"
           sub="Open project folder in terminal"
           onClick={() =>
@@ -67,7 +67,7 @@ export const OrganizeSubMenu = ({
         />
         {gitInitialized && HAS_GITHUB_DESKTOP && (
           <MenuItem
-            icon={<ExternalLink size={11} style={{ color: '#60a5fa' }} />}
+            icon={<ExternalLink size={13} style={{ color: 'var(--color-text-muted)' }} />}
             label="Open in GitHub Desktop"
             sub="View repo in GitHub Desktop app"
             onClick={() =>
@@ -80,7 +80,7 @@ export const OrganizeSubMenu = ({
         )}
         <MenuSeparator />
         <MenuItem
-          icon={<Copy size={11} style={{ color: '#94a3b8' }} />}
+          icon={<Copy size={13} style={{ color: 'var(--color-text-muted)' }} />}
           label="Copy Path"
           sub={projectPath.split(/[\\/]/).slice(-2).join('/')}
           onClick={() => navigator.clipboard.writeText(projectPath)}

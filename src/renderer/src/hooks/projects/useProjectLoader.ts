@@ -137,10 +137,8 @@ export function useProjectLoader({
               /* ignore */
             }
 
-            // Trigger background size recalculation for changed projects
-            for (const c of changed) {
-              if (c) window.electronAPI.calculateProjectSize(c).catch(() => {})
-            }
+            // Trigger background size recalculation once via worker instead of N concurrent IPC calls
+            window.electronAPI.calculateAllProjectSizes?.().catch(() => {})
           }
         } catch {
           /* ignore snapshot errors */

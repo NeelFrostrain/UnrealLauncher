@@ -31,7 +31,7 @@ const EnginesPage = (): React.ReactElement => {
 
   useGlobalShortcuts({
     onRefresh: () => {
-      if (!scanning) {
+      if (!scanning && !addingEngine) {
         handleScan()
       }
     },
