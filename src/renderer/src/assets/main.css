@@ -314,6 +314,33 @@ html {
   height: 0px !important;
 }
 
+/* Visible sleek scrollbar for explicit containers (Engines & Projects) */
+.styled-scrollbar {
+  scroll-behavior: auto !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent !important;
+  -ms-overflow-style: auto !important;
+}
+
+.styled-scrollbar::-webkit-scrollbar {
+  display: block !important;
+  width: 2px !important;
+  height: 2px !important;
+}
+
+.styled-scrollbar::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+.styled-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-radius: 9999px !important;
+}
+
+.styled-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28) !important;
+}
+
 /* Reduce motion for users who prefer it */
 @media (prefers-reduced-motion: reduce) {
   *,

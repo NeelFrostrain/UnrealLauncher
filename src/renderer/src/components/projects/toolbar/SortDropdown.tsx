@@ -48,22 +48,25 @@ export function SortDropdown({ sortConfig, onSortChange }: Props): React.ReactEl
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="h-7 flex items-center gap-1 px-2 text-xs font-medium transition-all cursor-pointer whitespace-nowrap"
+        className="h-7 flex items-center gap-1 px-2 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap"
         aria-label={`Sort by ${activeLabel}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         style={{
           borderRadius: 'var(--radius)',
-          backgroundColor: open
-            ? 'color-mix(in srgb, var(--color-accent) 15%, var(--color-surface-card))'
-            : 'var(--color-surface-card)',
-          border: `1px solid ${open ? 'var(--color-accent)' : 'var(--color-border)'}`,
-          color: 'var(--color-text-secondary)'
+          backgroundColor: open ? 'var(--color-surface-card)' : 'transparent',
+          color: open ? 'var(--color-text-primary)' : 'var(--color-text-muted)'
+        }}
+        onMouseEnter={(e) => {
+          if (!open) e.currentTarget.style.backgroundColor = 'var(--color-surface-card)'
+        }}
+        onMouseLeave={(e) => {
+          if (!open) e.currentTarget.style.backgroundColor = 'transparent'
         }}
         title={`Sort projects: ${activeLabel} (${sortConfig.direction === 'asc' ? 'Ascending' : 'Descending'})`}
       >
         <ArrowUpDown
-          size={11}
+          size={12}
           style={{ color: open ? 'var(--color-accent)' : 'var(--color-text-muted)' }}
         />
         <span>{displayLabel}</span>

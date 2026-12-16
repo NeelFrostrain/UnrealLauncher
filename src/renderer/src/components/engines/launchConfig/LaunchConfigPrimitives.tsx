@@ -116,7 +116,7 @@ export function SectionHead({
 }): ReactElement {
   return (
     <div className="flex items-center gap-2.5 px-1 mb-2.5 mt-6 first:mt-0">
-      <div
+      {/* <div
         className="w-6 h-6 flex items-center justify-center shrink-0"
         style={{
           borderRadius: 'calc(var(--radius) * 0.5)',
@@ -125,7 +125,7 @@ export function SectionHead({
         }}
       >
         <span style={{ color: accent }}>{icon}</span>
-      </div>
+      </div> */}
       <span
         className="text-[11px] font-semibold uppercase tracking-widest select-none"
         style={{ color: 'var(--color-text-muted)', opacity: 0.75 }}

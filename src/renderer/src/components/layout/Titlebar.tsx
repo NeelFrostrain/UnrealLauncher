@@ -1,6 +1,6 @@
 // Copyright (c) 2026 NeelFrostrain. All rights reserved.
 import { useEffect, useState, lazy, Suspense } from 'react'
-import { Minus, Square, Minimize2, X, MessageSquarePlus, MessageCircle, Heart } from 'lucide-react'
+import { Minus, Square, Minimize2, X, MessageSquarePlus, MessageCircle, Heart, Bot } from 'lucide-react'
 const FeedbackDialog = lazy(() => import('./FeedbackDialog'))
 import { SupportModal } from '../ui/SupportModal'
 import { getSetting } from '../../utils/settings'
@@ -27,7 +27,12 @@ import config from '../../../../config'
 //   )
 // }
 
-const Titlebar = (): React.ReactElement => {
+interface TitlebarProps {
+  aiOpen?: boolean
+  onToggleAi?: () => void
+}
+
+const Titlebar = ({ aiOpen = false, onToggleAi }: TitlebarProps): React.ReactElement => {
   const [isMaximized, setIsMaximized] = useState(false)
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [supportOpen, setSupportOpen] = useState(false)
@@ -86,6 +91,9 @@ const Titlebar = (): React.ReactElement => {
               <Kbd k={MOD} /> <span className='text-[10px] font-mono' style={{color: 'var(--color-text-secondary)'}}>+</span> <Kbd k="K" />
         </div>
          */}
+
+        {/* Page toolbar actions slot (left side) */}
+        <div id="titlebar-actions-slot" className="flex items-center h-full gap-1 px-1.5" style={noDrag} />
 
         {/* Draggable region */}
         <div className="flex-1 h-full" style={drag} />
@@ -152,6 +160,38 @@ const Titlebar = (): React.ReactElement => {
               </span>
             </button>
             {/* Divider */}
+            <div className="w-px h-4 mx-1" style={{ backgroundColor: 'var(--color-border)' }} />
+          </div>
+        )}
+
+        {/* AI Assistant toggle */}
+        {onToggleAi && (
+          <div className="flex items-center h-full px-1" style={noDrag}>
+            <button
+              onClick={onToggleAi}
+              className="group flex items-center h-7 px-2 text-[11px] font-medium cursor-pointer transition-colors"
+              style={{
+                borderRadius: 'var(--radius)',
+                color: aiOpen ? 'var(--color-accent)' : 'var(--color-text-muted)',
+                backgroundColor: aiOpen
+                  ? 'color-mix(in srgb, var(--color-accent) 16%, transparent)'
+                  : 'transparent'
+              }}
+              onMouseEnter={(e) => {
+                if (!aiOpen) e.currentTarget.style.backgroundColor = 'var(--color-surface-card)'
+              }}
+              onMouseLeave={(e) => {
+                if (!aiOpen) e.currentTarget.style.backgroundColor = 'transparent'
+              }}
+              title={aiOpen ? 'Close AI Assistant' : 'Open AI Assistant'}
+              aria-label={aiOpen ? 'Close AI Assistant' : 'Open AI Assistant'}
+              aria-pressed={aiOpen}
+            >
+              <Bot size={13} className="shrink-0" />
+              <span className="max-w-0 overflow-hidden opacity-0 group-hover:max-w-[40px] group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-200 whitespace-nowrap">
+                AI
+              </span>
+            </button>
             <div className="w-px h-4 mx-1" style={{ backgroundColor: 'var(--color-border)' }} />
           </div>
         )}

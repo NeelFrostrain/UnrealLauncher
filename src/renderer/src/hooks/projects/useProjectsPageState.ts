@@ -18,6 +18,7 @@ import { setEnginesCache } from '../engines/useEngineCompatibility'
 
 // Row height used by the manual scroll-based windowing in list mode
 const LIST_ITEM_HEIGHT = 98
+let hasInitialProjectScanRun = false
 
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
 export function useProjectsPageState() {
@@ -193,11 +194,12 @@ export function useProjectsPageState() {
     }
   }, [location.pathname, filterForTab])
 
-  // Initial load: first show saved projects (instant), then background scan (fresh data)
+  // Initial load: show saved projects (instant); run background scan once per session (use Refresh for manual re-scan)
   useEffect(() => {
     let isMounted = true
     loadProjects('saved').then(() => {
-      if (!isMounted) return
+      if (!isMounted || hasInitialProjectScanRun) return
+      hasInitialProjectScanRun = true
       return loadProjects('scan')
     })
     return () => {

@@ -76,7 +76,7 @@ export function EnginesPageContent({
             <div
               ref={containerRef}
               onScroll={onScroll}
-              className="grid gap-3 overflow-y-auto py-2 h-full content-start"
+              className="grid gap-3 overflow-y-auto styled-scrollbar pr-1.5 py-2 h-full content-start"
               style={{
                 gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))'
               }}
@@ -97,7 +97,7 @@ export function EnginesPageContent({
             <div
               ref={containerRef}
               onScroll={onScroll}
-              className="space-y-2 overflow-y-auto py-2 h-full"
+              className="space-y-2 overflow-y-auto styled-scrollbar pr-1.5 py-2 h-full"
             >
               {engines.map((data, idx) => (
                 <EngineCard

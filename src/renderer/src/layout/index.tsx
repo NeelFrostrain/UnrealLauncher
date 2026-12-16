@@ -2,6 +2,7 @@
 import React, { useState, useCallback, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Sidebar, Titlebar } from '../components'
+import { AiChatPanel } from '../components/layout/AiChatPanel'
 import { useNavigationPersist, useGlobalShortcuts } from '../hooks'
 import { CommandPalette } from '../components/ui/CommandPalette'
 import { LegalModal, LegalTabType } from '../components/ui/LegalModal'
@@ -16,6 +17,27 @@ const LayoutWrapper = ({ children }: { children: React.ReactNode }): React.React
   const [paletteOpen, setPaletteOpen] = useState(false)
   const openPalette = useCallback(() => setPaletteOpen(true), [])
   const closePalette = useCallback(() => setPaletteOpen(false), [])
+
+  const [aiPanelOpen, setAiPanelOpen] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('aiPanelOpen')
+      return saved === null ? true : saved === 'true'
+    } catch {
+      return true
+    }
+  })
+
+  const toggleAiPanel = useCallback(() => {
+    setAiPanelOpen((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem('aiPanelOpen', String(next))
+      } catch {
+        /* ignore */
+      }
+      return next
+    })
+  }, [])
 
   // Legal / Terms & Privacy Policy state
   const [legalModalOpen, setLegalModalOpen] = useState(() => {
@@ -101,10 +123,23 @@ const LayoutWrapper = ({ children }: { children: React.ReactNode }): React.React
           <div className="flex-1 min-h-0 min-w-0 flex flex-col">
             {/* Titlebar is chrome — keep select-none */}
             <div className="select-none">
-              <Titlebar />
+              <Titlebar aiOpen={aiPanelOpen} onToggleAi={toggleAiPanel} />
             </div>
-            <div className="flex-1 min-h-0 min-w-0 p-3.5 pt-1 flex flex-col">
-              <div className="flex-1 min-h-0 min-w-0 overflow-y-auto">{children}</div>
+            <div className="flex-1 min-h-0 min-w-0 flex">
+              <div className="flex-1 min-h-0 min-w-0 p-3.5 pt-1 flex flex-col">
+                <div className="flex-1 min-h-0 min-w-0 overflow-y-auto">{children}</div>
+              </div>
+              <AiChatPanel
+                isOpen={aiPanelOpen}
+                onClose={() => {
+                  setAiPanelOpen(false)
+                  try {
+                    localStorage.setItem('aiPanelOpen', 'false')
+                  } catch {
+                    /* ignore */
+                  }
+                }}
+              />
             </div>
           </div>
         </div>

@@ -37,7 +37,8 @@ type ProjectWithFlags = Project & { isFavorite: boolean; isHidden: boolean }
 const LIST_ITEM_HEIGHT = 84 // px (64px thumbnail + padding + borders)
 const LIST_GAP = 1 // gap-3 (12px gap between rows)
 const ROW_HEIGHT = LIST_ITEM_HEIGHT + LIST_GAP
-const BUFFER_ROWS = 4
+const BUFFER_ROWS = 8
+const NOOP = (): void => {}
 
 /**
  * Virtualised list renderer — same absolute-position approach as VirtualizedProjectGrid.
@@ -111,7 +112,7 @@ const VirtualizedList = memo(function VirtualizedList({
           isHidden={data.isHidden}
           thumbnailKey={`${data.projectPath}:${data.thumbnail}`}
           onToggleFavorite={onToggleFavorite}
-          onHide={onHide ?? (() => {})}
+          onHide={onHide ?? NOOP}
           onLaunch={onLaunch}
           onOpenDir={onOpenDir}
         />
@@ -123,7 +124,7 @@ const VirtualizedList = memo(function VirtualizedList({
     <div
       ref={containerRef}
       onScroll={handleScroll}
-      className="relative overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden h-full py-1"
+      className="relative overflow-y-auto styled-scrollbar pr-1.5 h-full py-1"
     >
       <div style={{ position: 'relative', width: '100%', height: totalHeight }}>{visibleRows}</div>
     </div>
@@ -160,7 +161,7 @@ export const ProjectsContent = memo(function ProjectsContent({
     return sortProjects(
       filterProjectsByEngineVersion(filtered, engineVersionFilter),
       sortConfig
-    ) as ProjectWithFlags[]
+    ).filter((p) => !!p.projectPath) as ProjectWithFlags[]
   }, [projects, q, favoritePaths, hiddenPaths, sortConfig, engineVersionFilter])
 
   if (loading) {
@@ -205,9 +206,9 @@ export const ProjectsContent = memo(function ProjectsContent({
   if (viewMode === 'grid') {
     return (
       <VirtualizedProjectGrid
-        items={visibleProjects.filter((p) => !!p.projectPath)}
+        items={visibleProjects}
         onToggleFavorite={onToggleFavorite}
-        onHide={onHide ?? (() => {})}
+        onHide={onHide ?? NOOP}
         onLaunch={onLaunch}
         onOpenDir={onOpenDir}
       />
@@ -216,7 +217,7 @@ export const ProjectsContent = memo(function ProjectsContent({
 
   return (
     <VirtualizedList
-      items={visibleProjects.filter((p) => !!p.projectPath)}
+      items={visibleProjects}
       onToggleFavorite={onToggleFavorite}
       onHide={onHide}
       onLaunch={onLaunch}

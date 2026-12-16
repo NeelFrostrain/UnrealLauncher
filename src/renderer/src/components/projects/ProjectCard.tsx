@@ -9,6 +9,36 @@ import { ProjectCardDialogs } from './card/projectCardDialogs'
 import { toLocalAssetUrl } from '../../utils/resolveAsset'
 import { useEngineCompatibility } from '../../hooks'
 
+type HealthSummary = {
+  score: number
+  status: 'healthy' | 'warning' | 'critical'
+}
+
+const healthCache = new Map<string, HealthSummary>()
+const healthInflight = new Map<string, Promise<HealthSummary | null>>()
+
+function fetchProjectHealthCached(projectPath: string, force = false): Promise<HealthSummary | null> {
+  if (!force) {
+    const cached = healthCache.get(projectPath)
+    if (cached) return Promise.resolve(cached)
+    const inflight = healthInflight.get(projectPath)
+    if (inflight) return inflight
+  }
+  const req = window.electronAPI
+    .projectCheckHealth(projectPath)
+    .then((h) => {
+      const summary: HealthSummary = { score: h.score, status: h.status }
+      healthCache.set(projectPath, summary)
+      return summary
+    })
+    .catch(() => null)
+    .finally(() => {
+      healthInflight.delete(projectPath)
+    })
+  healthInflight.set(projectPath, req)
+  return req
+}
+
 // ── Card ──────────────────────────────────────────────────────────────────────
 
 const ProjectCard = memo(
@@ -59,28 +89,25 @@ const ProjectCard = memo(
       ? getProjectActivitySummary(projectPath)
       : 'No recent activity'
 
-    const [health, setHealth] = useState<{
-      score: number
-      status: 'healthy' | 'warning' | 'critical'
-    } | null>(null)
+    const [health, setHealth] = useState<HealthSummary | null>(() =>
+      projectPath ? (healthCache.get(projectPath) ?? null) : null
+    )
 
     useEffect(() => {
       if (!projectPath) return
-      const loadHealth = (): void => {
-        window.electronAPI
-          .projectCheckHealth(projectPath)
-          .then((h) => {
-            setHealth({ score: h.score, status: h.status })
-          })
-          .catch(() => {})
-      }
-      loadHealth()
+      let cancelled = false
+      fetchProjectHealthCached(projectPath).then((summary) => {
+        if (!cancelled && summary) setHealth(summary)
+      })
 
       const handler = (ev: Event): void => {
         try {
           const detail = (ev as CustomEvent).detail
           if (detail && detail.projectPath === projectPath) {
-            loadHealth()
+            healthCache.delete(projectPath)
+            fetchProjectHealthCached(projectPath, true).then((summary) => {
+              if (!cancelled && summary) setHealth(summary)
+            })
           }
         } catch {
           /* ignore */
@@ -88,6 +115,7 @@ const ProjectCard = memo(
       }
       window.addEventListener('project-health-updated', handler as EventListener)
       return (): void => {
+        cancelled = true
         window.removeEventListener('project-health-updated', handler as EventListener)
       }
     }, [projectPath])
@@ -95,7 +123,7 @@ const ProjectCard = memo(
     return (
       <>
         <div
-          className="w-full transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
+          className="w-full transition-shadow duration-200 hover:shadow-lg"
           style={{
             backgroundColor: 'var(--color-surface-card)',
             border: '1px solid var(--color-border)',
