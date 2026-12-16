@@ -424,3 +424,58 @@ export function handleProjectResolveUprojectPath(projectPath: string): {
   if (!uproject) return { success: false, filePath: '', error: 'No .uproject file found' }
   return { success: true, filePath: uproject }
 }
+
+/**
+ * Lists files and subdirectories inside a registered project (or a relative subfolder).
+ */
+export function handleProjectListFiles(
+  projectPath: string,
+  subDir = ''
+): {
+  success: boolean
+  entries: Array<{ name: string; relativePath: string; isDirectory: boolean; sizeBytes: number }>
+  error?: string
+} {
+  const safeProjectPath = isRegisteredProjectPath(projectPath)
+  if (!safeProjectPath) {
+    return { success: false, entries: [], error: 'Project path not found or invalid' }
+  }
+
+  const targetDir = subDir ? path.resolve(safeProjectPath, subDir) : safeProjectPath
+  if (!isPathWithinDirectory(targetDir, safeProjectPath)) {
+    return { success: false, entries: [], error: 'Directory is outside project directory' }
+  }
+  if (!fs.existsSync(targetDir)) {
+    return { success: false, entries: [], error: `Directory not found: ${subDir || '.'}` }
+  }
+
+  try {
+    const items = fs.readdirSync(targetDir, { withFileTypes: true })
+    const entries = items
+      .filter((d) => !d.name.startsWith('.git') && d.name !== 'node_modules')
+      .slice(0, 200)
+      .map((d) => {
+        const full = path.join(targetDir, d.name)
+        let sizeBytes = 0
+        if (!d.isDirectory()) {
+          try {
+            sizeBytes = fs.statSync(full).size
+          } catch {}
+        }
+        return {
+          name: d.name,
+          relativePath: path.relative(safeProjectPath, full),
+          isDirectory: d.isDirectory(),
+          sizeBytes
+        }
+      })
+      .sort((a, b) => Number(b.isDirectory) - Number(a.isDirectory) || a.name.localeCompare(b.name))
+    return { success: true, entries }
+  } catch (err) {
+    return {
+      success: false,
+      entries: [],
+      error: err instanceof Error ? err.message : 'Failed to list directory'
+    }
+  }
+}

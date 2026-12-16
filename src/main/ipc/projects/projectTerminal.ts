@@ -220,3 +220,64 @@ export async function handleProjectOpenRemote(
 }
 
 export const handleProjectOpenGithub = handleProjectOpenGithubDesktop
+
+/**
+ * Runs a shell command inside a registered project directory and captures output.
+ */
+export async function handleProjectRunCommand(
+  projectPath: string,
+  command: string
+): Promise<{
+  success: boolean
+  exitCode: number | null
+  stdout: string
+  stderr: string
+  error?: string
+}> {
+  const trimmed = command.trim()
+  if (!trimmed) {
+    return { success: false, exitCode: null, stdout: '', stderr: '', error: 'Empty command' }
+  }
+
+  const validatedPath = isRegisteredProjectPath(projectPath)
+  if (!validatedPath || !fs.existsSync(validatedPath)) {
+    return {
+      success: false,
+      exitCode: null,
+      stdout: '',
+      stderr: '',
+      error: 'Project path not found or invalid'
+    }
+  }
+
+  logger.info('terminal', 'Running project command', { projectPath: validatedPath, command: trimmed })
+  const { exec } = await import('child_process')
+
+  return new Promise((resolve) => {
+    exec(
+      trimmed,
+      {
+        cwd: validatedPath,
+        windowsHide: true,
+        timeout: 30_000,
+        maxBuffer: 1024 * 1024
+      },
+      (err, stdout, stderr) => {
+        const out = (stdout ?? '').toString()
+        const errOut = (stderr ?? '').toString()
+        if (!err) {
+          resolve({ success: true, exitCode: 0, stdout: out, stderr: errOut })
+          return
+        }
+        const code = typeof err.code === 'number' ? err.code : 1
+        resolve({
+          success: false,
+          exitCode: code,
+          stdout: out,
+          stderr: errOut,
+          error: err.message
+        })
+      }
+    )
+  })
+}

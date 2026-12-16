@@ -12,7 +12,6 @@ import {
   Loader2,
   ChevronRight,
   ChevronDown,
-  Sparkles,
   FolderOpen,
   MessageSquare,
   Search
@@ -193,7 +192,6 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
     return saved || sessions[0]?.id || ''
   })
   const [historyMenuOpen, setHistoryMenuOpen] = useState(false)
-  const [agentMenuOpen, setAgentMenuOpen] = useState(false)
   const [projectMenuOpen, setProjectMenuOpen] = useState(false)
   const [projectSearch, setProjectSearch] = useState('')
   const [slashMenuOpen, setSlashMenuOpen] = useState(false)
@@ -203,7 +201,6 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
   const listRef = useRef<HTMLDivElement>(null)
 
   const activeSession = sessions.find((s) => s.id === activeId) ?? sessions[0]
-  const activeAgent = AGENTS.find((a) => a.id === activeSession?.agentId) ?? AGENTS[0]
 
   useEffect(() => {
     try {
@@ -345,7 +342,7 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
         agentId: activeSession.agentId,
         text: 'Working…',
         timestamp: now,
-        toolCall: { tool: activeAgent.shortLabel, status: 'running', output: '' }
+        toolCall: { tool: 'Auto', status: 'running', output: '' }
       }
 
       const sessionId = activeSession.id
@@ -418,7 +415,7 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
         setRunning(false)
       }
     },
-    [input, running, activeSession, activeAgent.shortLabel]
+    [input, running, activeSession]
   )
 
   if (!isOpen || !activeSession) return null
@@ -459,7 +456,6 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
             <button
               onClick={() => {
                 setHistoryMenuOpen((v) => !v)
-                setAgentMenuOpen(false)
                 setProjectMenuOpen(false)
                 setSlashMenuOpen(false)
               }}
@@ -632,7 +628,7 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
           {/* Slash / Quick Actions Popover */}
           {slashMenuOpen && (
             <div
-              className="absolute bottom-full left-2.5 right-2.5 mb-1.5 py-1.5 px-1 rounded-lg z-30"
+              className="absolute bottom-full left-2.5 right-2.5 mb-1.5 py-1.5 px-1 max-h-56 overflow-y-auto styled-scrollbar rounded-lg z-30"
               style={{
                 backgroundColor: 'var(--color-surface-elevated)',
                 border: '1px solid var(--color-border)',
@@ -643,11 +639,11 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
                 className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider"
                 style={{ color: 'var(--color-text-muted)' }}
               >
-                {activeAgent.name} Actions
+                Quick Actions
               </div>
-              {activeAgent.quickActions.map((qa) => (
+              {AGENTS.flatMap((ag) => ag.quickActions).map((qa) => (
                 <button
-                  key={qa.label}
+                  key={`${qa.label}-${qa.prompt}`}
                   onClick={() => void sendMessage(qa.prompt)}
                   className="w-full flex items-center justify-between px-2.5 py-1.5 rounded text-xs transition-colors hover:bg-white/5 cursor-pointer"
                   style={{ color: 'var(--color-text-secondary)' }}
@@ -658,38 +654,6 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
                   </span>
                 </button>
               ))}
-            </div>
-          )}
-
-          {/* Agent Picker Popover */}
-          {agentMenuOpen && (
-            <div
-              className="absolute bottom-full left-2.5 mb-1.5 py-1.5 px-1 w-56 rounded-lg z-30"
-              style={{
-                backgroundColor: 'var(--color-surface-elevated)',
-                border: '1px solid var(--color-border)',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.4)'
-              }}
-            >
-              {AGENTS.map((ag) => {
-                const selected = ag.id === activeSession.agentId
-                return (
-                  <button
-                    key={ag.id}
-                    onClick={() => {
-                      updateActiveSession((s) => ({ ...s, agentId: ag.id }))
-                      setAgentMenuOpen(false)
-                    }}
-                    className="w-full flex items-center justify-between px-2.5 py-1.5 rounded text-xs transition-colors hover:bg-white/5 cursor-pointer"
-                    style={{
-                      color: selected ? 'var(--color-accent)' : 'var(--color-text-secondary)'
-                    }}
-                  >
-                    <span>{ag.name}</span>
-                    {selected && <Check size={11} />}
-                  </button>
-                )
-              })}
             </div>
           )}
 
@@ -726,7 +690,6 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
                 <button
                   onClick={() => {
                     setSlashMenuOpen((v) => !v)
-                    setAgentMenuOpen(false)
                     setProjectMenuOpen(false)
                   }}
                   className="w-6 h-6 rounded flex items-center justify-center transition-colors hover:bg-white/5 cursor-pointer shrink-0"
@@ -735,22 +698,6 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
                   aria-label="Quick actions"
                 >
                   <Plus size={13} />
-                </button>
-
-                {/* Agent selector pill */}
-                <button
-                  onClick={() => {
-                    setAgentMenuOpen((v) => !v)
-                    setSlashMenuOpen(false)
-                    setProjectMenuOpen(false)
-                  }}
-                  className="h-6 px-1.5 rounded flex items-center gap-1 text-[11px] font-medium transition-colors hover:bg-white/5 cursor-pointer shrink-0"
-                  style={{ color: 'var(--color-text-secondary)' }}
-                  title="Switch agent"
-                >
-                  <Sparkles size={11} style={{ color: 'var(--color-accent)' }} />
-                  <span>{activeAgent.name}</span>
-                  <ChevronDown size={10} style={{ color: 'var(--color-text-muted)' }} />
                 </button>
 
                 {/* Custom dark Project selector pill + anchored popover */}
@@ -868,7 +815,6 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
                         if (v) setProjectSearch('')
                         return !v
                       })
-                      setAgentMenuOpen(false)
                       setSlashMenuOpen(false)
                     }}
                     className="h-6 px-1.5 rounded flex items-center gap-1 text-[11px] transition-colors hover:bg-white/5 cursor-pointer min-w-0 max-w-full"

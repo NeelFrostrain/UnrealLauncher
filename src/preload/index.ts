@@ -215,6 +215,10 @@ if (process.contextIsolated) {
         ipcRenderer.invoke('project-resolve-config-path', projectPath),
       projectResolveUprojectPath: (projectPath: string) =>
         ipcRenderer.invoke('project-resolve-uproject-path', projectPath),
+      projectListFiles: (projectPath: string, subDir?: string) =>
+        ipcRenderer.invoke('project-list-files', projectPath, subDir),
+      projectRunCommand: (projectPath: string, command: string) =>
+        ipcRenderer.invoke('project-run-command', projectPath, command),
       // Engine scan paths (Linux)
       getEngineScanPaths: () => ipcRenderer.invoke('get-engine-scan-paths'),
       saveEngineScanPaths: (paths: string[]) => ipcRenderer.invoke('save-engine-scan-paths', paths),

@@ -25,12 +25,14 @@ import {
   handleProjectReadTextFile,
   handleProjectWriteTextFile,
   handleProjectResolveConfigPath,
-  handleProjectResolveUprojectPath
+  handleProjectResolveUprojectPath,
+  handleProjectListFiles
 } from './projectFiles'
 import {
   handleProjectOpenTerminal,
   handleProjectOpenGithub,
-  handleProjectOpenRemote
+  handleProjectOpenRemote,
+  handleProjectRunCommand
 } from './projectTerminal'
 
 export function registerProjectToolHandlers(ipcMain_: typeof ipcMain): void {
@@ -92,6 +94,12 @@ export function registerProjectToolHandlers(ipcMain_: typeof ipcMain): void {
   )
   ipcMain_.handle('project-resolve-uproject-path', (_e, p: string) =>
     handleProjectResolveUprojectPath(p)
+  )
+  ipcMain_.handle('project-list-files', (_e, p: string, subDir?: string) =>
+    handleProjectListFiles(p, subDir)
+  )
+  ipcMain_.handle('project-run-command', (_e, p: string, command: string) =>
+    handleProjectRunCommand(p, command)
   )
   ipcMain_.handle('project-open-terminal', (_e, p: string) => handleProjectOpenTerminal(p))
   ipcMain_.handle('project-open-github', (_e, p: string) => handleProjectOpenGithub(p))

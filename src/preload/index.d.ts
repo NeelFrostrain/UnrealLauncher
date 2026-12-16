@@ -442,6 +442,24 @@ declare global {
       projectResolveUprojectPath: (
         projectPath: string
       ) => Promise<{ success: boolean; filePath: string; error?: string }>
+      projectListFiles: (
+        projectPath: string,
+        subDir?: string
+      ) => Promise<{
+        success: boolean
+        entries: Array<{ name: string; relativePath: string; isDirectory: boolean; sizeBytes: number }>
+        error?: string
+      }>
+      projectRunCommand: (
+        projectPath: string,
+        command: string
+      ) => Promise<{
+        success: boolean
+        exitCode: number | null
+        stdout: string
+        stderr: string
+        error?: string
+      }>
       projectOpenTerminal: (projectPath: string) => Promise<{ success: boolean; error?: string }>
       projectOpenGithub: (projectPath: string) => Promise<{ success: boolean; error?: string }>
       // Engine scan paths (Linux)
