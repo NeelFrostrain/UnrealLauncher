@@ -58,22 +58,22 @@ describe('AI tools main-process handlers', () => {
     vi.restoreAllMocks()
   })
 
-  it('lists project files and blocks directory traversal', () => {
-    const res = handleProjectListFiles(fakeProjectDir)
+  it('lists project files and blocks directory traversal', async () => {
+    const res = await handleProjectListFiles(fakeProjectDir)
     expect(res.success).toBe(true)
     expect(res.entries.some((e) => e.name === 'Config' && e.isDirectory)).toBe(true)
 
-    const escaped = handleProjectListFiles(fakeProjectDir, '..')
+    const escaped = await handleProjectListFiles(fakeProjectDir, '..')
     expect(escaped.success).toBe(false)
   })
 
-  it('reads and edits a project log file on disk', () => {
+  it('reads and edits a project log file on disk', async () => {
     const logPath = path.join(fakeProjectDir, 'Saved', 'Logs', 'TestProject.log')
-    const readRes = handleProjectReadTextFile(logPath, fakeProjectDir)
+    const readRes = await handleProjectReadTextFile(logPath, fakeProjectDir)
     expect(readRes.success).toBe(true)
     expect(readRes.content).toContain('Test error line')
 
-    const writeRes = handleProjectWriteTextFile(
+    const writeRes = await handleProjectWriteTextFile(
       logPath,
       readRes.content + 'LogTemp: Fixed\n',
       fakeProjectDir
@@ -137,7 +137,12 @@ describe('AI auto-tool router (runAgentCommand)', () => {
         projectGitStatus: vi.fn(async () => ({
           initialized: true,
           branch: 'main',
-          hasUncommitted: false
+          hasUncommitted: true
+        })),
+        projectGitHasChanges: vi.fn(async () => ({
+          hasChanges: true,
+          summary: '1 modified',
+          fileList: [{ status: 'M', file: 'Source/MyActor.cpp' }]
         })),
         projectGitCommit: vi.fn(async () => ({ success: true }))
       }
@@ -178,5 +183,15 @@ describe('AI auto-tool router (runAgentCommand)', () => {
 
     const commitRes = await runAgentCommand('git commit "fix config"', 'general', fakeProjectDir)
     expect(commitRes.toolCall?.tool).toBe('projectGitCommit')
+
+    const commitAiRes = await runAgentCommand(
+      'Commit-AI from changes and logs',
+      'general',
+      fakeProjectDir
+    )
+    expect(commitAiRes.toolCall?.tool).toBe('commitAi')
+    expect(commitAiRes.toolCall?.output).toContain('fix(source):')
+    expect(commitAiRes.toolCall?.output).toContain('SAVED LOG CONTEXT:')
+    expect(commitAiRes.toolCall?.output).toContain('Missing semicolon')
   })
 })

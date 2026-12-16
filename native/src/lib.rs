@@ -65,7 +65,7 @@ pub use marketplace::fab::{scan_fab_manifests_deep_native, FabAssetDeepResult};
 // Projects
 pub use projects::cleanup::{clean_project_intermediate_files, CleanProjectResult};
 pub use projects::cpp_structure::create_cpp_source_structure;
-pub use projects::files::{export_asset_report_native, prepare_project_subfolder_native, read_project_text_file_native, resolve_project_config_path_native, resolve_project_uproject_path_native, write_project_text_file_native, NativeProjectTextFileResult, NativeProjectWriteResult};
+pub use projects::files::{export_asset_report_native, list_project_files_native, prepare_project_subfolder_native, read_project_text_file_native, read_project_text_file_native_async, resolve_project_config_path_native, resolve_project_uproject_path_native, run_project_command_native, write_project_text_file_native, write_project_text_file_native_async, NativeProjectCommandResult, NativeProjectFileEntry, NativeProjectListFilesResult, NativeProjectTextFileResult, NativeProjectWriteResult};
 pub use projects::health::{inspect_project_health_deep_native, HealthRecommendation, ProjectHealthDeepResult};
 pub use projects::launch::{get_uproject_engine_association_native, locate_uproject_file_native, resolve_engine_editor_executable_native};
 pub use projects::log_tail::{find_latest_project_log_native, read_project_log_tail_native, NativeProjectLogResult};

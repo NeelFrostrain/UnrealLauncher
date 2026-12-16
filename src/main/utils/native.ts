@@ -113,6 +113,24 @@ export interface NativeModule {
   countSnapshotFiles?: (projectPath: string) => number
   createProjectSnapshot: (projectPath: string, archivePath: string) => Promise<number>
   restoreProjectSnapshot: (projectPath: string, archivePath: string) => Promise<void>
+  listProjectFilesNative?: (
+    projectPath: string,
+    subDir?: string
+  ) => Promise<{
+    success: boolean
+    entries: Array<{ name: string; relativePath: string; isDirectory: boolean; sizeBytes: number }>
+    error: string | null
+  }>
+  runProjectCommandNative?: (
+    projectPath: string,
+    command: string
+  ) => Promise<{
+    success: boolean
+    exitCode: number | null
+    stdout: string
+    stderr: string
+    error: string | null
+  }>
 
   // ── System info ─────────────────────────────────────────────────────────────
   getSystemHardwareInfo?: () => {
@@ -310,11 +328,20 @@ export interface NativeModule {
 
   // ── Project File Reader & Writer ─────────────────────────────────────────────
   readProjectTextFileNative?: (filePath: string, projectPath: string) => NativeProjectTextFileResult
+  readProjectTextFileNativeAsync?: (
+    filePath: string,
+    projectPath: string
+  ) => Promise<NativeProjectTextFileResult>
   writeProjectTextFileNative?: (
     filePath: string,
     content: string,
     projectPath: string
   ) => NativeProjectWriteResult
+  writeProjectTextFileNativeAsync?: (
+    filePath: string,
+    content: string,
+    projectPath: string
+  ) => Promise<NativeProjectWriteResult>
 
   // ── Project Subfolder Preparer ───────────────────────────────────────────────
   prepareProjectSubfolderNative?: (projectPath: string, subfolder: string) => string | null

@@ -237,25 +237,26 @@ export async function handleProjectCleanIntermediate(
  * Reads a text file and returns its content.
  * Used by the in-app file editor dialog.
  */
-export function handleProjectReadTextFile(
+export async function handleProjectReadTextFile(
   filePath: string,
   projectPath: string
-): {
+): Promise<{
   success: boolean
   content: string
   error?: string
-} {
+}> {
   try {
     const validatedProjectPath = isRegisteredProjectPath(projectPath)
     if (!validatedProjectPath) {
       return { success: false, content: '', error: 'Project path not accessible' }
     }
 
-    // Try Rust native project file reader
+    // Try async Rust native project file reader
     try {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      // native loaded statically
       const native = getNative()
+      if (native?.readProjectTextFileNativeAsync) {
+        return await native.readProjectTextFileNativeAsync(filePath, validatedProjectPath)
+      }
       if (native?.readProjectTextFileNative) {
         return native.readProjectTextFileNative(filePath, validatedProjectPath)
       }
@@ -273,12 +274,7 @@ export function handleProjectReadTextFile(
       return { success: false, content: '', error: 'File is outside project directory' }
     }
 
-    // Check file exists and is readable
-    if (!fs.existsSync(resolved)) {
-      return { success: false, content: '', error: 'File not found' }
-    }
-
-    const content = fs.readFileSync(resolved, 'utf8')
+    const content = await fs.promises.readFile(resolved, 'utf8')
     return { success: true, content }
   } catch (err) {
     return {
@@ -293,24 +289,24 @@ export function handleProjectReadTextFile(
  * Writes text content to a file.
  * Used by the in-app file editor dialog.
  */
-export function handleProjectWriteTextFile(
+export async function handleProjectWriteTextFile(
   filePath: string,
   content: string,
   projectPath: string
-): { success: boolean; error?: string } {
+): Promise<{ success: boolean; error?: string }> {
   try {
     const validatedProjectPath = isRegisteredProjectPath(projectPath)
     if (!validatedProjectPath) {
       return { success: false, error: 'Project path not accessible' }
     }
 
-    // Try Rust native project file writer
+    // Try async Rust native project file writer
     try {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      // native loaded statically
       const native = getNative()
-      if (native?.writeProjectTextFileNative) {
-        const res = native.writeProjectTextFileNative(filePath, content, validatedProjectPath)
+      const res = native?.writeProjectTextFileNativeAsync
+        ? await native.writeProjectTextFileNativeAsync(filePath, content, validatedProjectPath)
+        : native?.writeProjectTextFileNative?.(filePath, content, validatedProjectPath)
+      if (res) {
         if (res.engineAssociation) {
           try {
             const { updateProjectVersion } = require('./projectValidation')
@@ -428,38 +424,55 @@ export function handleProjectResolveUprojectPath(projectPath: string): {
 /**
  * Lists files and subdirectories inside a registered project (or a relative subfolder).
  */
-export function handleProjectListFiles(
+export async function handleProjectListFiles(
   projectPath: string,
   subDir = ''
-): {
+): Promise<{
   success: boolean
   entries: Array<{ name: string; relativePath: string; isDirectory: boolean; sizeBytes: number }>
   error?: string
-} {
+}> {
   const safeProjectPath = isRegisteredProjectPath(projectPath)
   if (!safeProjectPath) {
     return { success: false, entries: [], error: 'Project path not found or invalid' }
+  }
+
+  try {
+    const native = getNative()
+    if (native?.listProjectFilesNative) {
+      const res = await native.listProjectFilesNative(safeProjectPath, subDir || undefined)
+      return {
+        success: res.success,
+        entries: res.entries.map((e) => ({
+          name: e.name,
+          relativePath: e.relativePath,
+          isDirectory: e.isDirectory,
+          sizeBytes: e.sizeBytes
+        })),
+        error: res.error ?? undefined
+      }
+    }
+  } catch {
+    /* fallback */
   }
 
   const targetDir = subDir ? path.resolve(safeProjectPath, subDir) : safeProjectPath
   if (!isPathWithinDirectory(targetDir, safeProjectPath)) {
     return { success: false, entries: [], error: 'Directory is outside project directory' }
   }
-  if (!fs.existsSync(targetDir)) {
-    return { success: false, entries: [], error: `Directory not found: ${subDir || '.'}` }
-  }
 
   try {
-    const items = fs.readdirSync(targetDir, { withFileTypes: true })
-    const entries = items
+    const items = await fs.promises.readdir(targetDir, { withFileTypes: true })
+    const filtered = items
       .filter((d) => !d.name.startsWith('.git') && d.name !== 'node_modules')
       .slice(0, 200)
-      .map((d) => {
+    const entries = await Promise.all(
+      filtered.map(async (d) => {
         const full = path.join(targetDir, d.name)
         let sizeBytes = 0
         if (!d.isDirectory()) {
           try {
-            sizeBytes = fs.statSync(full).size
+            sizeBytes = (await fs.promises.stat(full)).size
           } catch {}
         }
         return {
@@ -469,7 +482,8 @@ export function handleProjectListFiles(
           sizeBytes
         }
       })
-      .sort((a, b) => Number(b.isDirectory) - Number(a.isDirectory) || a.name.localeCompare(b.name))
+    )
+    entries.sort((a, b) => Number(b.isDirectory) - Number(a.isDirectory) || a.name.localeCompare(b.name))
     return { success: true, entries }
   } catch (err) {
     return {

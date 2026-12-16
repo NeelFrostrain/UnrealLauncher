@@ -1,7 +1,7 @@
 // Copyright (c) 2026 NeelFrostrain. All rights reserved.
 import React, { useState, useCallback, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Sidebar, Titlebar } from '../components'
+import { Sidebar, Titlebar, HighlightBanner } from '../components'
 import { AiChatPanel } from '../components/layout/AiChatPanel'
 import { useNavigationPersist, useGlobalShortcuts } from '../hooks'
 import { CommandPalette } from '../components/ui/CommandPalette'
@@ -123,26 +123,37 @@ const LayoutWrapper = ({ children }: { children: React.ReactNode }): React.React
           <div className="flex-1 min-h-0 min-w-0 flex flex-col">
             {/* Titlebar is chrome — keep select-none */}
             <div className="select-none">
-              <Titlebar aiOpen={aiPanelOpen} onToggleAi={toggleAiPanel} />
+              <Titlebar
+                aiOpen={import.meta.env.DEV ? aiPanelOpen : false}
+                onToggleAi={import.meta.env.DEV ? toggleAiPanel : undefined}
+              />
             </div>
             <div className="flex-1 min-h-0 min-w-0 flex">
               <div className="flex-1 min-h-0 min-w-0 p-3.5 pt-1 flex flex-col">
                 <div className="flex-1 min-h-0 min-w-0 overflow-y-auto">{children}</div>
               </div>
-              <AiChatPanel
-                isOpen={aiPanelOpen}
-                onClose={() => {
-                  setAiPanelOpen(false)
-                  try {
-                    localStorage.setItem('aiPanelOpen', 'false')
-                  } catch {
-                    /* ignore */
-                  }
-                }}
-              />
+              {import.meta.env.DEV && (
+                <AiChatPanel
+                  isOpen={aiPanelOpen}
+                  onClose={() => {
+                    setAiPanelOpen(false)
+                    try {
+                      localStorage.setItem('aiPanelOpen', 'false')
+                    } catch {
+                      /* ignore */
+                    }
+                  }}
+                />
+              )}
             </div>
           </div>
         </div>
+        <HighlightBanner
+          dismissable={false}
+          badge="HIGHLIGHT:"
+          text="Unreal Launcher — edit this highlight text in config.json."
+          linkText=""
+        />
       </div>
 
       {/* In-app command palette — portal-rendered, available on every page */}

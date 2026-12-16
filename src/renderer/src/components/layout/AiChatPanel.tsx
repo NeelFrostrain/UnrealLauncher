@@ -14,7 +14,8 @@ import {
   ChevronDown,
   FolderOpen,
   MessageSquare,
-  Search
+  Search,
+  KeyRound
 } from 'lucide-react'
 import {
   AGENTS,
@@ -23,7 +24,16 @@ import {
   type ChatSession,
   type EditableFileState
 } from './ai/aiAgents'
-import { runAgentCommand } from './ai/aiTools'
+import {
+  loadAiProviderConfig,
+  saveAiProviderConfig,
+  runConfiguredAgent,
+  FREE_GEMINI_MODELS,
+  FREE_GROQ_MODELS,
+  type AiProviderConfig,
+  type AiProviderType
+} from './ai/aiProviders'
+import { MarkdownMessage } from './ai/MarkdownMessage'
 
 const MIN_WIDTH = 300
 const MAX_WIDTH = 720
@@ -195,10 +205,61 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
   const [projectMenuOpen, setProjectMenuOpen] = useState(false)
   const [projectSearch, setProjectSearch] = useState('')
   const [slashMenuOpen, setSlashMenuOpen] = useState(false)
+  const [providerMenuOpen, setProviderMenuOpen] = useState(false)
+  const [modelMenuOpen, setModelMenuOpen] = useState(false)
+  const [providerConfig, setProviderConfig] = useState<AiProviderConfig>(() =>
+    loadAiProviderConfig()
+  )
   const [projects, setProjects] = useState<Array<{ name: string; projectPath: string }>>([])
   const [running, setRunning] = useState(false)
   const [input, setInput] = useState('')
   const listRef = useRef<HTMLDivElement>(null)
+  const historyMenuRef = useRef<HTMLDivElement>(null)
+  const projectMenuRef = useRef<HTMLDivElement>(null)
+  const slashMenuRef = useRef<HTMLDivElement>(null)
+  const providerMenuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    saveAiProviderConfig(providerConfig)
+  }, [providerConfig])
+
+  useEffect(() => {
+    if (!historyMenuOpen && !projectMenuOpen && !slashMenuOpen && !providerMenuOpen) return
+    const handleMouseDown = (e: MouseEvent): void => {
+      const target = e.target as Node | null
+      if (!target) return
+      if (historyMenuOpen && !historyMenuRef.current?.contains(target)) {
+        setHistoryMenuOpen(false)
+      }
+      if (projectMenuOpen && !projectMenuRef.current?.contains(target)) {
+        setProjectMenuOpen(false)
+        setProjectSearch('')
+      }
+      if (slashMenuOpen && !slashMenuRef.current?.contains(target)) {
+        setSlashMenuOpen(false)
+      }
+      if (providerMenuOpen && !providerMenuRef.current?.contains(target)) {
+        setProviderMenuOpen(false)
+        setModelMenuOpen(false)
+      }
+    }
+    const handleKeyDown = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') {
+        setHistoryMenuOpen(false)
+        setProjectMenuOpen(false)
+        setProjectSearch('')
+        setSlashMenuOpen(false)
+        setProviderMenuOpen(false)
+        setModelMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleMouseDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [historyMenuOpen, projectMenuOpen, slashMenuOpen, providerMenuOpen])
 
   const activeSession = sessions.find((s) => s.id === activeId) ?? sessions[0]
 
@@ -346,7 +407,6 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
       }
 
       const sessionId = activeSession.id
-      const agentId = activeSession.agentId
       const projectPath = activeSession.projectPath
       const autoTitle =
         activeSession.messages.length <= 1 ? trimmed.slice(0, 28) : activeSession.title
@@ -368,29 +428,34 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
       setRunning(true)
 
       try {
-        const res = await runAgentCommand(trimmed, agentId, projectPath, (liveOutput) => {
-          setSessions((prev) =>
-            prev.map((s) =>
-              s.id === sessionId
-                ? {
-                    ...s,
-                    messages: s.messages.map((m) =>
-                      m.id === pendingId
-                        ? {
-                            ...m,
-                            toolCall: {
-                              tool: 'projectCppBuild',
-                              status: 'running',
-                              output: liveOutput
+        const res = await runConfiguredAgent(
+          trimmed,
+          projectPath,
+          providerConfig,
+          (toolName, liveOutput) => {
+            setSessions((prev) =>
+              prev.map((s) =>
+                s.id === sessionId
+                  ? {
+                      ...s,
+                      messages: s.messages.map((m) =>
+                        m.id === pendingId
+                          ? {
+                              ...m,
+                              toolCall: {
+                                tool: toolName,
+                                status: 'running',
+                                output: liveOutput
+                              }
                             }
-                          }
-                        : m
-                    )
-                  }
-                : s
+                          : m
+                      )
+                    }
+                  : s
+              )
             )
-          )
-        })
+          }
+        )
 
         setSessions((prev) =>
           prev.map((s) =>
@@ -415,7 +480,7 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
         setRunning(false)
       }
     },
-    [input, running, activeSession]
+    [input, running, activeSession, providerConfig]
   )
 
   if (!isOpen || !activeSession) return null
@@ -452,7 +517,8 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
           className="h-9 px-2.5 flex items-center justify-between gap-2 shrink-0 select-none"
           style={{ borderBottom: '1px solid var(--color-border)' }}
         >
-          <div className="relative min-w-0">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <div ref={historyMenuRef} className="relative min-w-0">
             <button
               onClick={() => {
                 setHistoryMenuOpen((v) => !v)
@@ -546,9 +612,178 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
                 </div>
               </div>
             )}
+            </div>
+            <span
+              className="px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase tracking-wider shrink-0"
+              style={{
+                backgroundColor: 'rgba(245, 158, 11, 0.14)',
+                color: '#f59e0b',
+                border: '1px solid rgba(245, 158, 11, 0.32)'
+              }}
+              title="AI Agent is in Alpha"
+            >
+              Alpha
+            </span>
           </div>
 
-          <div className="flex items-center gap-0.5 shrink-0">
+          <div ref={providerMenuRef} className="relative flex items-center gap-0.5 shrink-0">
+            <button
+              onClick={() => setProviderMenuOpen((v) => !v)}
+              className="h-6 px-1.5 rounded flex items-center gap-1 text-[11px] transition-colors hover:bg-white/5 cursor-pointer"
+              style={{
+                color:
+                  providerConfig.provider !== 'local'
+                    ? 'var(--color-accent)'
+                    : 'var(--color-text-muted)'
+              }}
+              title="AI Provider & Free API Key (Google Gemini / Groq)"
+              aria-label="AI Provider Settings"
+            >
+              <KeyRound size={12} />
+              <span className="capitalize">
+                {providerConfig.provider === 'local' ? 'Local' : providerConfig.provider}
+              </span>
+            </button>
+
+            {providerMenuOpen && (
+              <div
+                className="absolute top-full right-0 mt-1.5 w-72 p-2.5 rounded-lg z-30 flex flex-col gap-2"
+                style={{
+                  backgroundColor: 'var(--color-surface-elevated)',
+                  border: '1px solid var(--color-border)',
+                  boxShadow: '0 8px 24px rgba(0,0,0,0.45)'
+                }}
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className="text-[11px] font-semibold"
+                    style={{ color: 'var(--color-text-primary)' }}
+                  >
+                    AI Agent Provider
+                  </span>
+                  <span className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>
+                    Free keys supported
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-1">
+                  {(['local', 'gemini', 'groq'] as AiProviderType[]).map((p) => {
+                    const active = providerConfig.provider === p
+                    return (
+                      <button
+                        key={p}
+                        onClick={() => setProviderConfig((prev) => ({ ...prev, provider: p }))}
+                        className="h-7 rounded text-[11px] font-medium capitalize cursor-pointer transition-colors"
+                        style={{
+                          backgroundColor: active
+                            ? 'color-mix(in srgb, var(--color-accent) 18%, transparent)'
+                            : 'var(--color-surface-card)',
+                          color: active ? 'var(--color-accent)' : 'var(--color-text-secondary)',
+                          border: active
+                            ? '1px solid var(--color-accent)'
+                            : '1px solid var(--color-border)'
+                        }}
+                      >
+                        {p}
+                      </button>
+                    )
+                  })}
+                </div>
+
+                {providerConfig.provider !== 'local' && (() => {
+                  const isGemini = providerConfig.provider === 'gemini'
+                  const models = isGemini ? FREE_GEMINI_MODELS : FREE_GROQ_MODELS
+                  const activeModel = isGemini
+                    ? providerConfig.geminiModel
+                    : providerConfig.groqModel
+                  return (
+                    <>
+                      <input
+                        type="password"
+                        value={isGemini ? providerConfig.geminiApiKey : providerConfig.groqApiKey}
+                        onChange={(e) =>
+                          setProviderConfig((prev) =>
+                            isGemini
+                              ? { ...prev, geminiApiKey: e.target.value }
+                              : { ...prev, groqApiKey: e.target.value }
+                          )
+                        }
+                        placeholder={
+                          isGemini ? 'Google AI Studio API Key (AIza...)' : 'Groq API Key (gsk_...)'
+                        }
+                        className="w-full h-7 px-2 rounded text-xs outline-none"
+                        style={{
+                          backgroundColor: 'var(--color-surface-card)',
+                          border: '1px solid var(--color-border)',
+                          color: 'var(--color-text-primary)'
+                        }}
+                      />
+
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={() => setModelMenuOpen((v) => !v)}
+                          className="w-full h-7 px-2 rounded text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors hover:bg-white/5"
+                          style={{
+                            backgroundColor: 'var(--color-surface-card)',
+                            border: '1px solid var(--color-border)',
+                            color: 'var(--color-text-secondary)'
+                          }}
+                        >
+                          <span className="truncate">{activeModel}</span>
+                          <ChevronDown size={11} className="shrink-0" />
+                        </button>
+
+                        {modelMenuOpen && (
+                          <div
+                            className="absolute top-full left-0 right-0 mt-1 py-1 rounded-lg z-40 max-h-44 overflow-y-auto styled-scrollbar"
+                            style={{
+                              backgroundColor: 'var(--color-surface-elevated)',
+                              border: '1px solid var(--color-border)',
+                              boxShadow: '0 8px 24px rgba(0,0,0,0.45)'
+                            }}
+                          >
+                            {models.map((m) => {
+                              const selected = m === activeModel
+                              return (
+                                <button
+                                  key={m}
+                                  type="button"
+                                  onClick={() => {
+                                    setProviderConfig((prev) =>
+                                      isGemini
+                                        ? { ...prev, geminiModel: m }
+                                        : { ...prev, groqModel: m }
+                                    )
+                                    setModelMenuOpen(false)
+                                  }}
+                                  className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs transition-colors hover:bg-white/5 cursor-pointer"
+                                  style={{
+                                    color: selected
+                                      ? 'var(--color-accent)'
+                                      : 'var(--color-text-secondary)'
+                                  }}
+                                >
+                                  <span className="truncate">{m}</span>
+                                  {selected && <Check size={11} className="shrink-0" />}
+                                </button>
+                              )
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  )
+                })()}
+
+                {providerConfig.provider === 'local' && (
+                  <p className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+                    Offline mode: runs tools directly from your commands without an API key.
+                  </p>
+                )}
+              </div>
+            )}
+
             <button
               onClick={handleNewChat}
               className="w-6 h-6 rounded flex items-center justify-center transition-colors hover:bg-white/5 cursor-pointer"
@@ -611,12 +846,7 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
             return (
               <div key={msg.id} className="text-xs leading-relaxed select-text">
                 {msg.toolCall && <ToolAccordion toolCall={msg.toolCall} />}
-                <p
-                  className="whitespace-pre-wrap break-words"
-                  style={{ color: 'var(--color-text-primary)' }}
-                >
-                  {msg.text}
-                </p>
+                <MarkdownMessage text={msg.text} />
                 {msg.editableFile && <InlineFileEditor file={msg.editableFile} />}
               </div>
             )
@@ -624,7 +854,7 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
         </div>
 
         {/* Bottom Composer */}
-        <div className="p-2.5 pt-1 shrink-0 relative">
+        <div ref={slashMenuRef} className="p-2.5 pt-1 shrink-0 relative">
           {/* Slash / Quick Actions Popover */}
           {slashMenuOpen && (
             <div
@@ -701,7 +931,7 @@ export const AiChatPanel = ({ isOpen, onClose }: AiChatPanelProps): React.ReactE
                 </button>
 
                 {/* Custom dark Project selector pill + anchored popover */}
-                <div className="relative min-w-0">
+                <div ref={projectMenuRef} className="relative min-w-0">
                   {projectMenuOpen && (
                     <div
                       className="absolute bottom-full left-0 mb-2 w-60 rounded-lg z-30 flex flex-col overflow-hidden"

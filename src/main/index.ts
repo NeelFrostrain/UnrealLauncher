@@ -15,6 +15,7 @@ import { getNative } from './utils/native'
 import { getThumbnailCacheRoot } from './utils'
 import { setupDiscordRichPresence } from './discordPresence'
 import { initializeLogging, logger } from './logger'
+import { initAnalytics, shutdownAnalytics } from './analytics'
 import { getSystemInfo, createSystemInfoEmbed } from './utils'
 
 // Build-time injected environment variables
@@ -174,6 +175,7 @@ if (!gotTheLock) {
     }
     childProcesses.length = 0
     cleanupWorkers()
+    shutdownAnalytics()
     logger.info('app', 'Before quit cleanup finished')
   })
 
@@ -209,6 +211,7 @@ if (!gotTheLock) {
     .whenReady()
     .then(() => {
       logger.info('app', 'Electron app ready')
+      initAnalytics()
 
       // ── Palette-only mode ─────────────────────────────────────────────────
       // The tracer spawns `unreallauncher.exe --palette` when Ctrl+K is

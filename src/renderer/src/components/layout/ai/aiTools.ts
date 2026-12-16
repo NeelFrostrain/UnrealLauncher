@@ -1,6 +1,7 @@
 // Copyright (c) 2026 NeelFrostrain. All rights reserved.
 /// <reference path="../../../../../preload/index.d.ts" />
 import type { AgentId, EditableFileState, ToolCallLog } from './aiAgents'
+import { buildLocalCommitAiMessage, gatherCommitAiContext } from './commitAi'
 
 export interface AgentRunResult {
   reply: string
@@ -179,6 +180,40 @@ export async function runAgentCommand(
         output: writeRes.success ? `Saved ${updated.length} chars` : (writeRes.error ?? 'Write failed')
       },
       editableFile: writeRes.success ? { filePath: targetPath, projectPath, content: updated } : undefined
+    }
+  }
+
+  // 3b. Commit-AI (uses Git changes + Saved/Logs)
+  if (
+    lower.includes('commit-ai') ||
+    lower.includes('commit ai') ||
+    lower.includes('generate commit') ||
+    lower.includes('smart commit')
+  ) {
+    const ctx = await gatherCommitAiContext(projectPath)
+    if (!ctx.hasChanges) {
+      return {
+        reply: 'Working tree is clean — no changes to analyze for Commit-AI.',
+        toolCall: { tool: 'commitAi', status: 'ok', output: 'No uncommitted changes.' }
+      }
+    }
+    const msg = buildLocalCommitAiMessage(ctx)
+    if (lower.includes('and commit') || lower.includes('auto commit')) {
+      const res = await api.projectGitCommit(projectPath, msg)
+      return {
+        reply: res.success
+          ? `Committed with Commit-AI:\n\`\`\`\n${msg}\n\`\`\``
+          : `Commit failed: ${res.error ?? 'Unknown'}`,
+        toolCall: {
+          tool: 'commitAi',
+          status: res.success ? 'ok' : 'error',
+          output: msg
+        }
+      }
+    }
+    return {
+      reply: `Generated Commit-AI message using Git changes + ${ctx.logErrors.length > 0 ? 'Saved/Logs errors' : 'Saved/Logs'}:\n\`\`\`\n${msg}\n\`\`\`\nSay \`commit-ai and commit\` to commit with this message.`,
+      toolCall: { tool: 'commitAi', status: 'ok', output: msg }
     }
   }
 

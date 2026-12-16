@@ -1,0 +1,3 @@
+[submodule "vendor/Commit-AI"]
+	path = vendor/Commit-AI
+	url = https://github.com/NeelFrostrain/Commit-AI

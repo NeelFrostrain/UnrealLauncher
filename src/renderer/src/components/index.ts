@@ -1,6 +1,7 @@
 // Copyright (c) 2026 NeelFrostrain. All rights reserved.
 export { default as Sidebar } from './layout/Sidebar'
 export { default as Titlebar } from './layout/Titlebar'
+export { default as HighlightBanner } from './layout/HighlightBanner'
 export { default as PageTitlebar } from './layout/PageTitlebar'
 export { default as ProjectCard } from './projects/ProjectCard'
 export { default as ProjectCardButton } from './projects/ProjectCardButton'

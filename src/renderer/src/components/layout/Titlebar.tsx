@@ -1,6 +1,6 @@
 // Copyright (c) 2026 NeelFrostrain. All rights reserved.
 import { useEffect, useState, lazy, Suspense } from 'react'
-import { Minus, Square, Minimize2, X, MessageSquarePlus, MessageCircle, Heart, Bot } from 'lucide-react'
+import { Minus, Square, Minimize2, X, MessageSquarePlus, MessageCircle, Heart, Sparkles } from 'lucide-react'
 const FeedbackDialog = lazy(() => import('./FeedbackDialog'))
 import { SupportModal } from '../ui/SupportModal'
 import { getSetting } from '../../utils/settings'
@@ -166,30 +166,20 @@ const Titlebar = ({ aiOpen = false, onToggleAi }: TitlebarProps): React.ReactEle
 
         {/* AI Assistant toggle */}
         {onToggleAi && (
-          <div className="flex items-center h-full px-1" style={noDrag}>
+          <div className="flex items-center h-full pr-0.5" style={noDrag}>
             <button
               onClick={onToggleAi}
-              className="group flex items-center h-7 px-2 text-[11px] font-medium cursor-pointer transition-colors"
+              className="group flex items-center justify-center h-7 px-2 rounded-md text-[11px] font-medium cursor-pointer transition-colors hover:bg-white/5"
               style={{
-                borderRadius: 'var(--radius)',
-                color: aiOpen ? 'var(--color-accent)' : 'var(--color-text-muted)',
-                backgroundColor: aiOpen
-                  ? 'color-mix(in srgb, var(--color-accent) 16%, transparent)'
-                  : 'transparent'
+                color: aiOpen ? 'var(--color-accent)' : 'var(--color-text-muted)'
               }}
-              onMouseEnter={(e) => {
-                if (!aiOpen) e.currentTarget.style.backgroundColor = 'var(--color-surface-card)'
-              }}
-              onMouseLeave={(e) => {
-                if (!aiOpen) e.currentTarget.style.backgroundColor = 'transparent'
-              }}
-              title={aiOpen ? 'Close AI Assistant' : 'Open AI Assistant'}
-              aria-label={aiOpen ? 'Close AI Assistant' : 'Open AI Assistant'}
+              title={aiOpen ? 'Close AI Assistant (Alpha)' : 'Open AI Assistant (Alpha)'}
+              aria-label={aiOpen ? 'Close AI Assistant (Alpha)' : 'Open AI Assistant (Alpha)'}
               aria-pressed={aiOpen}
             >
-              <Bot size={13} className="shrink-0" />
-              <span className="max-w-0 overflow-hidden opacity-0 group-hover:max-w-[40px] group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-200 whitespace-nowrap">
-                AI
+              <Sparkles size={13} className="shrink-0" />
+              <span className="max-w-0 overflow-hidden opacity-0 group-hover:max-w-[72px] group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-200 whitespace-nowrap">
+                AI Alpha
               </span>
             </button>
             <div className="w-px h-4 mx-1" style={{ backgroundColor: 'var(--color-border)' }} />

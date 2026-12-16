@@ -17,6 +17,7 @@ export const AGENTS: AgentProfile[] = [
     shortLabel: 'Manager',
     description: 'Overview, health checks, launching & cleaning projects',
     quickActions: [
+      { label: 'Commit-AI', prompt: 'Commit-AI from changes and logs' },
       { label: 'Health', prompt: 'Check project health' },
       { label: 'Logs', prompt: 'Show latest logs' },
       { label: 'Build', prompt: 'Build project' },

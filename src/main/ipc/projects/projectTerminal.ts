@@ -251,6 +251,23 @@ export async function handleProjectRunCommand(
   }
 
   logger.info('terminal', 'Running project command', { projectPath: validatedPath, command: trimmed })
+
+  try {
+    const native = getNative()
+    if (native?.runProjectCommandNative) {
+      const res = await native.runProjectCommandNative(validatedPath, trimmed)
+      return {
+        success: res.success,
+        exitCode: res.exitCode ?? null,
+        stdout: res.stdout,
+        stderr: res.stderr,
+        error: res.error ?? undefined
+      }
+    }
+  } catch {
+    /* fallback */
+  }
+
   const { exec } = await import('child_process')
 
   return new Promise((resolve) => {
