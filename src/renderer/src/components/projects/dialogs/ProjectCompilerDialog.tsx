@@ -221,7 +221,7 @@ export default function ProjectCompilerDialog({
     () => getSetting('preferredIde') || 'vs'
   )
 
-  // Launch with Config state — store full config objects as received from main process
+  // Launch with Config state â€” store full config objects as received from main process
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [launchConfigs, setLaunchConfigs] = useState<Array<Record<string, any>>>([])
   const [showLaunchConfigMenu, setShowLaunchConfigMenu] = useState(false)
@@ -239,7 +239,7 @@ export default function ProjectCompilerDialog({
     return () => window.removeEventListener('app-settings-changed', listener)
   }, [])
 
-  // Load launch configs on mount — store the raw objects so the full LaunchConfig data is preserved
+  // Load launch configs on mount â€” store the raw objects so the full LaunchConfig data is preserved
   useEffect(() => {
     if (!window.electronAPI) return
     window.electronAPI
@@ -277,7 +277,7 @@ export default function ProjectCompilerDialog({
     setShowLaunchConfigMenu(false)
     setLaunchingWithConfig(true)
     const configName = String(config.name ?? 'Config')
-    appendLog(`Launching project with config: ${configName}…`, 'info')
+    appendLog(`Launching project with config: ${configName}â€¦`, 'info')
     try {
       const result = await window.electronAPI.launchProjectWithConfig(
         projectPath,
@@ -285,15 +285,15 @@ export default function ProjectCompilerDialog({
       )
       const res = result as { success?: boolean; error?: string }
       if (res.success) {
-        appendLog(`✅ Launched with config "${configName}" successfully.`, 'success')
+        appendLog(`âœ… Launched with config "${configName}" successfully.`, 'success')
         addToast(`Launched with "${configName}"`, 'success')
       } else {
-        appendLog(`❌ Launch failed: ${res.error ?? 'Unknown error'}`, 'error')
+        appendLog(`âŒ Launch failed: ${res.error ?? 'Unknown error'}`, 'error')
         addToast(`Launch failed: ${res.error ?? 'Unknown error'}`, 'error')
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
-      appendLog(`❌ Launch error: ${msg}`, 'error')
+      appendLog(`âŒ Launch error: ${msg}`, 'error')
       addToast(`Launch error: ${msg}`, 'error')
     } finally {
       setLaunchingWithConfig(false)
@@ -498,19 +498,19 @@ export default function ProjectCompilerDialog({
       if (!buildRes.success) {
         setBuildStatus('failed')
         addToast(`Build failed before debug launch. Fix errors first.`, 'error')
-        appendLog(`=== Build FAILED — debug launch aborted ===`, 'error')
+        appendLog(`=== Build FAILED â€” debug launch aborted ===`, 'error')
         return
       }
 
       setBuildStatus('success')
-      appendLog(`=== Build succeeded — launching debugger... ===`, 'success')
+      appendLog(`=== Build succeeded â€” launching debugger... ===`, 'success')
 
       // Step 2: Launch debugger
       const debugRes = await window.electronAPI.projectCppDebug(projectPath, debugConfig)
       if (debugRes.success) {
         setIsDebugging(true)
         addToast('Debugger launched successfully', 'success')
-        appendLog('✅ Debugger process spawned. Attach in VS and press F5.', 'success')
+        appendLog('âœ… Debugger process spawned. Attach in VS and press F5.', 'success')
       } else {
         addToast(debugRes.error || 'Failed to launch debugger', 'error')
         appendLog(`Debug launch failed: ${debugRes.error}`, 'error')
@@ -715,31 +715,31 @@ export default function ProjectCompilerDialog({
       value: 'Win64',
       label: 'Windows (Win64)',
       description: '64-bit Windows PC',
-      icon: <Monitor size={14} className="text-blue-400" />
+      icon: <Monitor size={14} className="text-[var(--color-text-muted)]" />
     },
     {
       value: 'Linux',
       label: 'Linux',
       description: 'x86_64 Linux Build',
-      icon: <Terminal size={14} className="text-amber-400" />
+      icon: <Terminal size={14} className="text-[var(--color-text-muted)]" />
     },
     {
       value: 'Mac',
       label: 'macOS',
       description: 'Apple Silicon / Intel Mac',
-      icon: <Apple size={14} className="text-slate-300" />
+      icon: <Apple size={14} className="text-[var(--color-text-muted)]" />
     },
     {
       value: 'Android',
       label: 'Android',
       description: 'ARM64 Mobile APK / AAB',
-      icon: <Smartphone size={14} className="text-emerald-400" />
+      icon: <Smartphone size={14} className="text-[var(--color-text-muted)]" />
     },
     {
       value: 'iOS',
       label: 'iOS',
       description: 'Apple iPhone / iPad Package',
-      icon: <Apple size={14} className="text-purple-400" />
+      icon: <Apple size={14} className="text-[var(--color-text-muted)]" />
     }
   ]
 
@@ -749,47 +749,47 @@ export default function ProjectCompilerDialog({
       value: 'Development Editor',
       label: 'Development Editor',
       description: 'Standard Editor & Live Coding',
-      icon: <Hammer size={14} className="text-blue-400" />
+      icon: <Hammer size={14} className="text-[var(--color-text-muted)]" />
     },
     {
       value: 'DebugGame Editor',
       label: 'DebugGame Editor',
       description: 'Full symbols for game debugging',
-      icon: <Bug size={14} className="text-emerald-400" />
+      icon: <Bug size={14} className="text-[var(--color-text-muted)]" />
     },
     {
       value: 'Development',
       label: 'Development Game',
       description: 'Standalone executable build',
-      icon: <Monitor size={14} className="text-purple-400" />
+      icon: <Monitor size={14} className="text-[var(--color-text-muted)]" />
     },
     {
       value: 'Shipping',
       label: 'Shipping (Release)',
       description: 'Optimized production build',
-      icon: <Sparkles size={14} className="text-amber-400" />
+      icon: <Sparkles size={14} className="text-[var(--color-text-muted)]" />
     },
     {
       value: 'DebugGame',
       label: 'DebugGame Standalone',
       description: 'Standalone debug executable',
-      icon: <Bug size={14} className="text-rose-400" />
+      icon: <Bug size={14} className="text-[var(--color-text-muted)]" />
     }
   ]
 
   // Options for Log Filter CustomDropdown
   const logFilterOptions: CustomDropdownOption<'all' | 'error' | 'warning' | 'info'>[] = [
     { value: 'all', label: `All Logs (${logs.length})`, icon: <Terminal size={13} /> },
-    { value: 'error', label: 'Errors Only', icon: <XCircle size={13} className="text-rose-400" /> },
+    { value: 'error', label: 'Errors Only', icon: <XCircle size={13} className="text-[var(--color-text-muted)]" /> },
     {
       value: 'warning',
       label: 'Warnings Only',
-      icon: <AlertTriangle size={13} className="text-amber-400" />
+      icon: <AlertTriangle size={13} className="text-[var(--color-text-muted)]" />
     },
     {
       value: 'info',
       label: 'Info Only',
-      icon: <CheckCircle2 size={13} className="text-blue-400" />
+      icon: <CheckCircle2 size={13} className="text-[var(--color-text-muted)]" />
     }
   ]
 
@@ -927,7 +927,7 @@ export default function ProjectCompilerDialog({
           />
         </div>
 
-        {/* Content Area — overflow-hidden so children take flex-1 min-h-0 */}
+        {/* Content Area â€” overflow-hidden so children take flex-1 min-h-0 */}
         <div className="flex-1 min-h-0 overflow-hidden p-6 flex flex-col gap-4">
           {/* Top Banner if Blueprint Project */}
           {!scanning && scanResult && !scanResult.hasSourceFolder && (
@@ -1071,11 +1071,11 @@ export default function ProjectCompilerDialog({
                     >
                       {preferredIde === 'rider' ? (
                         <>
-                          <ExternalLink size={13} className="text-rose-400 shrink-0" /> Open Rider
+                          <ExternalLink size={13} className="text-[var(--color-text-muted)] shrink-0" /> Open Rider
                         </>
                       ) : (
                         <>
-                          <ExternalLink size={13} className="text-blue-400 shrink-0" /> Open VS
+                          <ExternalLink size={13} className="text-[var(--color-text-muted)] shrink-0" /> Open VS
                           (.sln)
                         </>
                       )}
@@ -1091,7 +1091,7 @@ export default function ProjectCompilerDialog({
                       }}
                       title="Open Source/ Folder in Explorer"
                     >
-                      <FolderOpen size={13} className="text-amber-400 shrink-0" /> Source
+                      <FolderOpen size={13} className="text-[var(--color-text-muted)] shrink-0" /> Source
                     </button>
                     <button
                       onClick={handleOpenVsCode}
@@ -1104,13 +1104,13 @@ export default function ProjectCompilerDialog({
                       }}
                       title="Open Project Folder in Explorer"
                     >
-                      <FolderOpen size={13} className="text-purple-400 shrink-0" /> Folder
+                      <FolderOpen size={13} className="text-[var(--color-text-muted)] shrink-0" /> Folder
                     </button>
                   </div>
                 </div>
               </div>
 
-              {/* Action Toolbar — flex-wrap for responsive wrapping */}
+              {/* Action Toolbar â€” flex-wrap for responsive wrapping */}
               <div className="flex items-center gap-2 shrink-0 flex-wrap">
                 <button
                   onClick={() => handleBuildAction('build')}
@@ -1134,7 +1134,7 @@ export default function ProjectCompilerDialog({
                   <Bug size={14} /> Debug
                 </button>
 
-                {/* Launch with Config — dropdown button */}
+                {/* Launch with Config â€” dropdown button */}
                 <div className="relative shrink-0" ref={launchConfigBtnRef}>
                   <button
                     onClick={() => setShowLaunchConfigMenu((v) => !v)}
@@ -1152,14 +1152,14 @@ export default function ProjectCompilerDialog({
                     }}
                     title={
                       launchConfigs.length === 0
-                        ? 'No launch configs saved — add them in Settings'
+                        ? 'No launch configs saved â€” add them in Settings'
                         : 'Launch project with a saved configuration'
                     }
                   >
                     {launchingWithConfig ? (
                       <RefreshCw size={13} className="animate-spin text-[var(--color-accent)]" />
                     ) : (
-                      <Rocket size={13} className="text-violet-400" />
+                      <Rocket size={13} className="text-[var(--color-text-muted)]" />
                     )}
                     Launch with Config
                     <ChevronDown
@@ -1208,7 +1208,7 @@ export default function ProjectCompilerDialog({
                                 'transparent'
                             }}
                           >
-                            <Play size={13} className="text-violet-400 mt-0.5 shrink-0" />
+                            <Play size={13} className="text-[var(--color-text-muted)] mt-0.5 shrink-0" />
                             <div className="min-w-0">
                               <p className="text-xs font-semibold truncate">{cfg.name}</p>
                               {cfg.description && (
@@ -1227,7 +1227,7 @@ export default function ProjectCompilerDialog({
                   )}
                 </div>
 
-                {/* Cancel — compact icon button when build/rebuild/debug is running */}
+                {/* Cancel â€” compact icon button when build/rebuild/debug is running */}
                 {isBuilding &&
                   (activeAction === 'build' ||
                     activeAction === 'rebuild' ||
@@ -1242,7 +1242,7 @@ export default function ProjectCompilerDialog({
                     </button>
                   )}
 
-                {/* Stop Debugger — button when debugger/editor process is active */}
+                {/* Stop Debugger â€” button when debugger/editor process is active */}
                 {isDebugging && !isBuilding && (
                   <button
                     onClick={handleStopDebug}
@@ -1264,7 +1264,7 @@ export default function ProjectCompilerDialog({
                     borderRadius: 'calc(var(--radius) * 0.75)'
                   }}
                 >
-                  <RotateCcw size={13} className="text-amber-400" /> Rebuild
+                  <RotateCcw size={13} className="text-[var(--color-text-muted)]" /> Rebuild
                 </button>
 
                 <button
@@ -1278,7 +1278,7 @@ export default function ProjectCompilerDialog({
                   }}
                   title="Generate Visual Studio Solution (.sln)"
                 >
-                  <FileCode2 size={13} className="text-blue-400" /> Generate Solution
+                  <FileCode2 size={13} className="text-[var(--color-text-muted)]" /> Generate Solution
                 </button>
 
                 <button
@@ -1292,7 +1292,7 @@ export default function ProjectCompilerDialog({
                   }}
                   title="Fix Target.cs build rules for Unreal Engine compatibility"
                 >
-                  <Wrench size={13} className="text-emerald-400" /> Fix Target Rules
+                  <Wrench size={13} className="text-[var(--color-text-muted)]" /> Fix Target Rules
                 </button>
 
                 <button
@@ -1310,7 +1310,7 @@ export default function ProjectCompilerDialog({
                 </button>
               </div>
 
-              {/* Terminal Container — flex-1 min-h-0 flex flex-col so inner scroll area scrolls cleanly */}
+              {/* Terminal Container â€” flex-1 min-h-0 flex flex-col so inner scroll area scrolls cleanly */}
               <div
                 className="flex-1 min-h-0 flex flex-col border overflow-hidden"
                 style={{
@@ -1328,7 +1328,7 @@ export default function ProjectCompilerDialog({
                   }}
                 >
                   <div className="flex items-center gap-2.5">
-                    <Terminal size={14} className="text-blue-400" />
+                    <Terminal size={14} className="text-[var(--color-text-muted)]" />
                     <span
                       className="text-xs font-bold"
                       style={{ color: 'var(--color-text-primary)' }}
@@ -1393,7 +1393,7 @@ export default function ProjectCompilerDialog({
                       }}
                       title="Save Terminal Logs to File (Saved/Logs/)"
                     >
-                      <Download size={13} className="text-blue-400" />
+                      <Download size={13} className="text-[var(--color-text-muted)]" />
                     </button>
 
                     <button
@@ -1408,7 +1408,7 @@ export default function ProjectCompilerDialog({
                       title="Copy Log Output"
                     >
                       {copiedLogs ? (
-                        <Check size={13} className="text-emerald-400" />
+                        <Check size={13} className="text-[var(--color-text-muted)]" />
                       ) : (
                         <Copy size={13} />
                       )}
@@ -1430,7 +1430,7 @@ export default function ProjectCompilerDialog({
                   </div>
                 </div>
 
-                {/* Inner Terminal Body — flex-1 min-h-0 overflow-y-auto */}
+                {/* Inner Terminal Body â€” flex-1 min-h-0 overflow-y-auto */}
                 <div
                   ref={logTerminalRef}
                   className="flex-1 min-h-0 p-4 font-mono text-[12px] leading-relaxed overflow-y-auto space-y-1.5 select-text"
@@ -1637,7 +1637,7 @@ export default function ProjectCompilerDialog({
                           size={16}
                           className={
                             file.extension === '.cpp'
-                              ? 'text-emerald-400 shrink-0'
+                              ? 'text-[var(--color-text-muted)] shrink-0'
                               : file.extension === '.h'
                                 ? 'text-amber-400 shrink-0'
                                 : 'text-blue-400 shrink-0'
@@ -1690,7 +1690,7 @@ export default function ProjectCompilerDialog({
                     <span className="text-[11px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider">
                       Build Status
                     </span>
-                    <Activity size={16} className="text-emerald-400" />
+                    <Activity size={16} className="text-[var(--color-text-muted)]" />
                   </div>
                   <div className="mt-3">
                     <div className="flex items-center gap-2">
@@ -1731,7 +1731,7 @@ export default function ProjectCompilerDialog({
                     <span className="text-[11px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider">
                       Parallel Cores
                     </span>
-                    <Cpu size={16} className="text-blue-400" />
+                    <Cpu size={16} className="text-[var(--color-text-muted)]" />
                   </div>
                   <div className="mt-3">
                     <p className="text-sm font-bold text-[var(--color-text-primary)]">
@@ -1756,7 +1756,7 @@ export default function ProjectCompilerDialog({
                     <span className="text-[11px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider">
                       Target Environment
                     </span>
-                    <ShieldCheck size={16} className="text-purple-400" />
+                    <ShieldCheck size={16} className="text-[var(--color-text-muted)]" />
                   </div>
                   <div className="mt-3">
                     <p className="text-sm font-bold text-[var(--color-text-primary)] truncate">
@@ -1781,7 +1781,7 @@ export default function ProjectCompilerDialog({
                     <span className="text-[11px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider">
                       Build Accelerator
                     </span>
-                    <Zap size={16} className="text-amber-400" />
+                    <Zap size={16} className="text-[var(--color-text-muted)]" />
                   </div>
                   <div className="mt-3">
                     <p className="text-sm font-bold text-amber-400 truncate">UbaServer Active</p>
@@ -1803,7 +1803,7 @@ export default function ProjectCompilerDialog({
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <Flame size={18} className="text-amber-400" />
+                    <Flame size={18} className="text-[var(--color-text-muted)]" />
                     <h3 className="text-sm font-bold text-[var(--color-text-primary)]">
                       Compilation Pipeline & Build Task Stages
                     </h3>

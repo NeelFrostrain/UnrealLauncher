@@ -2,6 +2,44 @@
   "project": "Unreal Launcher",
   "versions": [
     {
+      "version": "2.7.0",
+      "date": "2026-12-23",
+      "tags": [
+        "Compact UI",
+        "Engine Grid View",
+        "Async Native Health & I/O",
+        "AI Alpha"
+      ],
+      "sections": [
+        {
+          "category": "Added",
+          "items": [
+            "Engine Grid & List Views (`EnginesPage.tsx`, `enginesPageContent.tsx`, `EngineGridCard.tsx`): Added classic list and compact grid view modes with version sorting, hover-only hints, and visible scrollbars.",
+            "Auto-Refresh on Window Focus (`ProjectsPage.tsx`, `EnginesPage.tsx`): Automatically refreshes project and engine lists when the application window regains focus.",
+            "Async Rust Native File, Command, & Health APIs (`native/src/projects/files.rs`, `native/src/projects/health.rs`): Offloaded directory listing, shell command execution, text file read/write, and deep project health inspection to Tokio async tasks.",
+            "Queued & Cached Project Health Checks (`healthQueue.ts`, `ProjectCard.tsx`): Added sequential health queue with 24h localStorage cache, 400ms scroll debounce, and 8s per-job timeout.",
+            "Inline Project Search Bar (`ProjectsToolbar.tsx`, `ProjectsPage.tsx`): Restored the inline project search bar aligned next to the All/Favorites tabs, toggled from the titlebar Search icon.",
+            "Ko-fi Support Link & Bottom Highlight Banner (`Titlebar.tsx`, `HighlightBanner.tsx`, `layout/index.tsx`): Wired the titlebar Support button to open Ko-fi in the browser and added a warm amber-gradient Ko-fi donation banner at the bottom of the window.",
+            "Cloudflare Worker + D1 Analytics Scaffold (`analytics-worker/`, `src/main/analytics.ts`): Added anonymous install, app open, and session duration tracking with a built-in dark dashboard.",
+            "AI Assistant Panel (Alpha, Dev-only) (`AiChatPanel.tsx`, `aiProviders.ts`, `aiTools.ts`, `commitAi.ts`, `MarkdownMessage.tsx`): Added resizable dev-mode AI chat with Gemini/Groq free-tier support, auto tool routing, Commit-AI integration, and Markdown rendering."
+          ]
+        },
+        {
+          "category": "Changed",
+          "items": [
+            "Compact Titlebar & Unified Icon Styling (`Titlebar.tsx`, `ProjectsToolbar.tsx`, `enginesPageToolbar.tsx`, `Tabs.tsx`): Merged toolbar actions into a compact titlebar Menu dropdown, removed tab icons, unified icon colors across ProjectContextMenu and ProjectCompilerDialog, and standardized context menu icons to 14px.",
+            "Cleaner Project Grid Cards (`projectCardContent.tsx`, `ProjectCardGrid.tsx`): Removed top UE version and Git branch pills from grid cards."
+          ]
+        },
+        {
+          "category": "Fixed",
+          "items": [
+            "List View Scroll & Startup Freeze (`ProjectsContent.tsx`, `ProjectCard.tsx`, `projectGit.ts`, `useProjectLoader.ts`, `useProjectsPageState.ts`): Stopped repeated scans when switching Grid/List views, chunked async Git bulk priming, memoized activity summaries, and moved health inspection off the main thread."
+          ]
+        }
+      ]
+    },
+    {
       "version": "2.6.8",
       "date": "2026-08-19",
       "tags": [

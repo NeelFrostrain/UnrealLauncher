@@ -1,11 +1,12 @@
 // Copyright (c) 2026 NeelFrostrain. All rights reserved.
-import { memo, useState, useEffect } from 'react'
+import { memo, useState, useEffect, useMemo } from 'react'
 import type { Project } from '../../types'
 import { Play, Gamepad2, MoreVertical, Clock, Database, GitBranch, Heart } from 'lucide-react'
 import { formatVersion, formatDate, getProjectActivitySummary } from './projectUtils'
 import { useProjectCardState } from './card/projectCardState'
 import { useProjectCardHandlers } from './card/projectCardHandlers'
 import { ProjectCardDialogs } from './card/projectCardDialogs'
+import { queuedHealth, clearQueuedHealthCache, getCachedHealthSync } from './card/healthQueue'
 import { toLocalAssetUrl } from '../../utils/resolveAsset'
 import { useEngineCompatibility } from '../../hooks'
 
@@ -85,29 +86,53 @@ const ProjectCard = memo(
     const dateLabel = lastOpenedAt ? formatDate(lastOpenedAt) : createdAt
     const dateType = lastOpenedAt ? 'Opened' : 'Created'
     const compatibility = useEngineCompatibility(version)
-    const activitySummary = projectPath
-      ? getProjectActivitySummary(projectPath)
-      : 'No recent activity'
-
-    const [health, setHealth] = useState<HealthSummary | null>(() =>
-      projectPath ? (healthCache.get(projectPath) ?? null) : null
+    const activitySummary = useMemo(
+      () => (projectPath ? getProjectActivitySummary(projectPath) : 'No recent activity'),
+      [projectPath]
     )
+
+    const [health, setHealth] = useState<HealthSummary | null>(() => {
+      if (!projectPath) return null
+      const mem = healthCache.get(projectPath)
+      if (mem) return mem
+      const disk = getCachedHealthSync<HealthSummary>(projectPath)
+      if (disk) {
+        healthCache.set(projectPath, disk)
+        return disk
+      }
+      return null
+    })
 
     useEffect(() => {
       if (!projectPath) return
       let cancelled = false
-      fetchProjectHealthCached(projectPath).then((summary) => {
-        if (!cancelled && summary) setHealth(summary)
-      })
+      const timer = setTimeout(() => {
+        queuedHealth(
+          projectPath,
+          () => fetchProjectHealthCached(projectPath),
+          () => cancelled
+        )
+          .then((summary) => {
+            if (!cancelled && summary) setHealth(summary)
+          })
+          .catch(() => {})
+      }, 400) // skip rows you only scroll past
 
       const handler = (ev: Event): void => {
         try {
           const detail = (ev as CustomEvent).detail
           if (detail && detail.projectPath === projectPath) {
             healthCache.delete(projectPath)
-            fetchProjectHealthCached(projectPath, true).then((summary) => {
-              if (!cancelled && summary) setHealth(summary)
-            })
+            clearQueuedHealthCache(projectPath)
+            queuedHealth(
+              projectPath,
+              () => fetchProjectHealthCached(projectPath, true),
+              () => cancelled
+            )
+              .then((summary) => {
+                if (!cancelled && summary) setHealth(summary)
+              })
+              .catch(() => {})
           }
         } catch {
           /* ignore */
@@ -116,6 +141,7 @@ const ProjectCard = memo(
       window.addEventListener('project-health-updated', handler as EventListener)
       return (): void => {
         cancelled = true
+        clearTimeout(timer)
         window.removeEventListener('project-health-updated', handler as EventListener)
       }
     }, [projectPath])

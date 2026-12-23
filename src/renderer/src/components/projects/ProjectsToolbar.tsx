@@ -15,10 +15,16 @@ import {
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
-  ChevronRight
+  ChevronRight,
+  X
 } from 'lucide-react'
 import type { TabType } from '../../types'
-import { SORT_OPTIONS, type SortConfig, type SortKey, type EngineVersionFilter } from './projectUtils'
+import {
+  SORT_OPTIONS,
+  type SortConfig,
+  type SortKey,
+  type EngineVersionFilter
+} from './projectUtils'
 
 import { Tabs } from '../ui/Tabs'
 
@@ -52,6 +58,7 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
   tabs,
   currentTab,
   searchOpen,
+  searchQuery,
   refreshing,
   backgroundScanning,
   calculatingSizes,
@@ -60,6 +67,7 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
   sortConfig,
   onTabClick,
   onToggleSearch,
+  onSearchChange,
   onAddProject,
   onRefresh,
   onOpenHistory,
@@ -112,11 +120,7 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
   const actions = (
     <div className="flex items-center gap-0.5 shrink-0">
       {/* Merged Actions Dropdown (opens on hover or click) */}
-      <div
-        className="relative"
-        onMouseEnter={openMenu}
-        onMouseLeave={closeMenuDelayed}
-      >
+      <div className="relative" onMouseEnter={openMenu} onMouseLeave={closeMenuDelayed}>
         <button
           onClick={() => setMenuOpen((v) => !v)}
           aria-label="Project options menu"
@@ -130,7 +134,10 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
           }}
           title="Sort, Filter, View, History, Search & Refresh"
         >
-          <Menu size={12} style={{ color: menuOpen ? 'var(--color-accent)' : 'var(--color-text-muted)' }} />
+          <Menu
+            size={12}
+            style={{ color: menuOpen ? 'var(--color-accent)' : 'var(--color-text-muted)' }}
+          />
           <span>Menu</span>
         </button>
 
@@ -147,10 +154,7 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
             }}
           >
             {/* Sort Submenu */}
-            <div
-              className="relative"
-              onMouseEnter={() => setActiveSub('sort')}
-            >
+            <div className="relative" onMouseEnter={() => setActiveSub('sort')}>
               <button
                 role="menuitem"
                 aria-haspopup="menu"
@@ -158,7 +162,10 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
                 onClick={() => setActiveSub((s) => (s === 'sort' ? null : 'sort'))}
                 className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded transition-colors cursor-pointer hover:bg-white/5"
                 style={{
-                  color: activeSub === 'sort' ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
+                  color:
+                    activeSub === 'sort'
+                      ? 'var(--color-text-primary)'
+                      : 'var(--color-text-secondary)',
                   backgroundColor: activeSub === 'sort' ? 'rgba(255,255,255,0.04)' : 'transparent'
                 }}
               >
@@ -166,7 +173,10 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
                   <ArrowUpDown size={13} style={{ color: 'var(--color-text-muted)' }} />
                   <span>Sort</span>
                 </span>
-                <span className="flex items-center gap-1 text-[10px]" style={{ color: 'var(--color-text-muted)' }}>
+                <span
+                  className="flex items-center gap-1 text-[10px]"
+                  style={{ color: 'var(--color-text-muted)' }}
+                >
                   <span className="truncate max-w-20">{activeSortLabel}</span>
                   <ChevronRight size={11} />
                 </span>
@@ -231,7 +241,10 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
                       >
                         <span>{opt.label}</span>
                         {isActive && (
-                          <Check size={11} style={{ color: 'var(--color-accent)', flexShrink: 0 }} />
+                          <Check
+                            size={11}
+                            style={{ color: 'var(--color-accent)', flexShrink: 0 }}
+                          />
                         )}
                       </button>
                     )
@@ -241,10 +254,7 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
             </div>
 
             {/* Engine Version Filter Submenu */}
-            <div
-              className="relative"
-              onMouseEnter={() => setActiveSub('filter')}
-            >
+            <div className="relative" onMouseEnter={() => setActiveSub('filter')}>
               <button
                 role="menuitem"
                 aria-haspopup="menu"
@@ -252,7 +262,10 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
                 onClick={() => setActiveSub((s) => (s === 'filter' ? null : 'filter'))}
                 className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded transition-colors cursor-pointer hover:bg-white/5"
                 style={{
-                  color: activeSub === 'filter' ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
+                  color:
+                    activeSub === 'filter'
+                      ? 'var(--color-text-primary)'
+                      : 'var(--color-text-secondary)',
                   backgroundColor: activeSub === 'filter' ? 'rgba(255,255,255,0.04)' : 'transparent'
                 }}
               >
@@ -260,7 +273,10 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
                   <Filter size={13} style={{ color: 'var(--color-text-muted)' }} />
                   <span>Filter</span>
                 </span>
-                <span className="flex items-center gap-1 text-[10px]" style={{ color: 'var(--color-text-muted)' }}>
+                <span
+                  className="flex items-center gap-1 text-[10px]"
+                  style={{ color: 'var(--color-text-muted)' }}
+                >
                   <span className="truncate max-w-20">
                     {engineVersionFilter === 'all' ? 'All' : activeFilterLabel}
                   </span>
@@ -314,7 +330,10 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
                       >
                         <span className="truncate">{option.label}</span>
                         {isActive && (
-                          <Check size={11} style={{ color: 'var(--color-accent)', flexShrink: 0 }} />
+                          <Check
+                            size={11}
+                            style={{ color: 'var(--color-accent)', flexShrink: 0 }}
+                          />
                         )}
                       </button>
                     )
@@ -392,10 +411,13 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
 
       {/* Search */}
       <button
-        onClick={onToggleSearch}
+        onClick={() => {
+          if (searchOpen && searchQuery) onSearchChange('')
+          onToggleSearch()
+        }}
         aria-label={searchOpen ? 'Close search' : 'Open search'}
         aria-pressed={searchOpen}
-        className="h-7 w-7 flex items-center justify-center transition-colors cursor-pointer"
+        className="h-7 w-7 flex items-center justify-center transition-colors cursor-pointer shrink-0"
         style={{
           borderRadius: 'var(--radius)',
           backgroundColor: searchOpen
@@ -409,7 +431,7 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
         onMouseLeave={(e) => {
           if (!searchOpen) e.currentTarget.style.backgroundColor = 'transparent'
         }}
-        title="Search"
+        title="Search projects"
       >
         <Search size={13} />
       </button>
@@ -425,9 +447,7 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
           backgroundColor: 'transparent',
           color: 'var(--color-text-muted)'
         }}
-        onMouseEnter={(e) =>
-          (e.currentTarget.style.backgroundColor = 'var(--color-surface-card)')
-        }
+        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface-card)')}
         onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
         title="Refresh project list"
       >
@@ -438,11 +458,7 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
         />
         {isBusy && (
           <span>
-            {refreshing
-              ? 'Refreshing…'
-              : calculatingSizes
-                ? 'Calculating…'
-                : 'Scanning…'}
+            {refreshing ? 'Refreshing…' : calculatingSizes ? 'Calculating…' : 'Scanning…'}
           </span>
         )}
       </button>
@@ -470,9 +486,49 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
       className="flex items-center gap-3 py-3 shrink-0 border-b"
       style={{ borderColor: 'var(--color-border)' }}
     >
-      {/* Left: Tabs */}
-      <div className="flex items-center gap-2 min-w-0">
+      {/* Left: Tabs + Search */}
+      <div className="flex items-stretch gap-2 min-w-0">
         <Tabs tabs={tabs} activeTab={currentTab} onChange={onTabClick} />
+        {searchOpen && (
+          <div
+            className="flex items-center gap-2 px-3 rounded-xl w-64"
+            style={{
+              backgroundColor: 'color-mix(in srgb, var(--color-surface-card) 70%, transparent)',
+              border: '1px solid var(--color-border)',
+              backdropFilter: 'blur(12px)',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+            }}
+          >
+            <Search size={13} className="shrink-0" style={{ color: 'var(--color-text-muted)' }} />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  onSearchChange('')
+                  onToggleSearch()
+                }
+              }}
+              placeholder="Search projects…"
+              autoFocus
+              className="w-full bg-transparent outline-none text-xs"
+              style={{ color: 'var(--color-text-primary)' }}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => onSearchChange('')}
+                className="p-0.5 rounded hover:bg-white/5 cursor-pointer shrink-0"
+                style={{ color: 'var(--color-text-muted)' }}
+                title="Clear search"
+                aria-label="Clear search"
+              >
+                <X size={12} />
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Titlebar Menu portal (fallback inline if slot not mounted) */}
@@ -483,9 +539,7 @@ const ProjectsToolbar: FC<ProjectsToolbarProps> = ({
       )}
 
       {/* Right: Add Project */}
-      <div className={titlebarSlot ? 'ml-auto shrink-0' : 'shrink-0'}>
-        {addProjectButton}
-      </div>
+      <div className={titlebarSlot ? 'ml-auto shrink-0' : 'shrink-0'}>{addProjectButton}</div>
     </div>
   )
 }

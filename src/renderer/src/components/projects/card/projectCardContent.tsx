@@ -1,13 +1,10 @@
 // Copyright (c) 2026 NeelFrostrain. All rights reserved.
-import { Clock, Database, GitBranch } from 'lucide-react'
-import { formatVersion, formatDate } from '../projectUtils'
+import { Clock, Database } from 'lucide-react'
+import { formatDate } from '../projectUtils'
 
 interface ProjectCardContentProps {
   displayName: string
   imageSrc: string
-  version: string
-  gitInitialized: boolean
-  gitBranch: string
   createdAt: string
   lastOpenedAt: string | undefined
   size: string
@@ -17,14 +14,11 @@ interface ProjectCardContentProps {
 }
 
 /**
- * Renders the project card content (thumbnail, badges, info)
+ * Renders the project card content (thumbnail, info)
  */
 export function ProjectCardContent({
   displayName,
   imageSrc,
-  version,
-  gitInitialized,
-  gitBranch,
   createdAt,
   lastOpenedAt,
   size,
@@ -53,46 +47,6 @@ export function ProjectCardContent({
 
       {/* Gradient */}
       <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/20 to-transparent" />
-
-      {/* Top badges */}
-      <div className="absolute top-2.5 inset-x-2.5 z-10 flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
-          <div
-            className="bg-black/50 backdrop-blur-md px-2 py-0.5 text-[10px] font-mono tracking-wider"
-            style={{
-              borderRadius: 'calc(var(--radius) * 0.5)',
-              border: '1px solid rgba(255,255,255,0.12)',
-              color: 'var(--color-engine-version-text)'
-            }}
-          >
-            UE {formatVersion(version)}
-          </div>
-        </div>
-        {gitInitialized && (
-          <div
-            className="flex items-center gap-1 px-1.5 py-0.5 bg-black/50 backdrop-blur-md text-[10px] font-mono tracking-wider"
-            style={{
-              borderRadius: 'calc(var(--radius) * 0.5)',
-              border: '1px solid rgba(255,255,255,0.12)',
-              color: '#34d399'
-            }}
-          >
-            <GitBranch size={9} />
-            <span className="text-[9px] font-mono">{gitBranch}</span>
-          </div>
-          // <div
-          //   className="flex items-center gap-1 px-1.5 py-0.5 bg-black/65 backdrop-blur-md"
-          //   style={{
-          //     borderRadius: 'calc(var(--radius) * 0.5)',
-          //     border: '1px solid rgba(52,211,153,0.3)',
-          //     color: '#34d399'
-          //   }}
-          // >
-          //   <GitBranch size={9} />
-          //   <span className="text-[9px] font-mono">{gitBranch}</span>
-          // </div>
-        )}
-      </div>
 
       {/* Launching overlay */}
       <div

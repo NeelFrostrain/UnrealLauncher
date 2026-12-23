@@ -21,6 +21,7 @@ export function HighlightBanner({
   badge = 'EARLY ACCESS:',
   text = "You're one of the first to unlock AI-powered plans for your Workspace.",
   linkText = 'Explore new plans',
+  linkUrl,
   onLinkClick,
   onClose,
   dismissable = true,
@@ -51,6 +52,8 @@ export function HighlightBanner({
     e.preventDefault()
     if (onLinkClick) {
       onLinkClick()
+    } else if (linkUrl) {
+      void window.electronAPI?.openExternal(linkUrl)
     } else {
       // Dispatch event to open command palette or navigate to about
       window.dispatchEvent(new CustomEvent('trigger-open-command-palette'))
@@ -64,8 +67,8 @@ export function HighlightBanner({
       className={`w-full relative z-20 py-2 px-4 flex items-center justify-between gap-3 text-xs select-none transition-all duration-300 animate-in fade-in slide-in-from-top-1 ${className}`}
       style={{
         background:
-          'linear-gradient(90deg, rgba(82, 28, 40, 0.95) 0%, rgba(56, 28, 72, 0.95) 35%, rgba(24, 34, 72, 0.95) 75%, rgba(15, 23, 42, 0.95) 100%)',
-        borderTop: '1px solid rgba(255, 255, 255, 0.12)',
+          'linear-gradient(90deg, rgba(24, 24, 27, 0.96) 0%, rgba(120, 53, 15, 0.38) 30%, rgba(154, 52, 18, 0.35) 55%, rgba(24, 24, 27, 0.96) 100%)',
+        borderTop: '1px solid rgba(251, 146, 60, 0.24)',
         boxShadow: '0 2px 10px rgba(0, 0, 0, 0.3)'
       }}
     >
@@ -82,7 +85,7 @@ export function HighlightBanner({
           {linkText && (
             <button
               onClick={handleLink}
-              className="font-semibold text-white underline hover:text-white/80 transition-colors cursor-pointer ml-1 inline-flex items-center gap-1"
+              className="bg-transparent border-0 p-0 font-semibold text-orange-400 underline underline-offset-2 hover:text-orange-300 transition-colors cursor-pointer ml-1 inline-flex items-center gap-1 shrink-0"
             >
               {linkText}
             </button>
@@ -103,6 +106,7 @@ export function HighlightBanner({
       )}
     </aside>
   )
+  // return null
 }
 
 export default HighlightBanner

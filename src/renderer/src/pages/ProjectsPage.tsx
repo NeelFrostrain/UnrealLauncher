@@ -63,7 +63,7 @@ const ProjectsPage = (): React.ReactElement => {
         calculatingSizes={state.calculatingSizes}
         addingProject={state.addingProject}
         onTabClick={state.switchTab}
-        onToggleSearch={() => window.dispatchEvent(new CustomEvent('trigger-open-command-palette'))}
+        onToggleSearch={state.toggleSearch}
         onSearchChange={state.setSearchQuery}
         onAddProject={state.handleAddProjectClick}
         onRefresh={state.handleRefreshClick}

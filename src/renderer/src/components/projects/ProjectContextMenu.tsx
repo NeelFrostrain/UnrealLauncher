@@ -257,9 +257,9 @@ export default function ProjectContextMenu(p: ProjectContextMenuProps): React.Re
         <div
           className="px-3 py-2.5"
           style={{
-            borderBottom: '1px solid var(--color-border)',
-            background:
-              'linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 8%, transparent) 0%, transparent 100%)'
+            borderBottom: '1px solid var(--color-border)'
+            // background:
+            //   'linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 8%, transparent) 0%, transparent 100%)'
           }}
         >
           <div className="flex items-start justify-between gap-2">
@@ -345,33 +345,33 @@ export default function ProjectContextMenu(p: ProjectContextMenuProps): React.Re
         </div>
 
         <div className="py-1">
-          <MenuSeparator />
+          {/* <MenuSeparator /> */}
 
           {/* Launch */}
           <MenuCategory label="Launch" />
           <MenuItem
-            icon={<Play size={13} style={{ color: 'var(--color-text-muted)' }} />}
+            icon={<Play size={14} style={{ color: 'var(--color-text-muted)' }} />}
             label="Open in Editor"
             sub="Launch Unreal Editor"
             onClick={p.onLaunch}
             onClose={p.onClose}
           />
           <MenuItem
-            icon={<Gamepad2 size={13} style={{ color: 'var(--color-text-muted)' }} />}
+            icon={<Gamepad2 size={14} style={{ color: 'var(--color-text-muted)' }} />}
             label="Launch as Game"
             sub="Run in -game mode"
             onClick={p.onLaunchGame}
             onClose={p.onClose}
           />
           <MenuItem
-            icon={<Code2 size={13} style={{ color: 'var(--color-text-muted)' }} />}
+            icon={<Code2 size={14} style={{ color: 'var(--color-text-muted)' }} />}
             label="Open Compiler"
             sub="C++ build, debug & solution tools"
             onClick={p.onOpenCompiler}
             onClose={p.onClose}
           />
           <MenuItem
-            icon={<Settings2 size={13} style={{ color: 'var(--color-text-muted)' }} />}
+            icon={<Settings2 size={14} style={{ color: 'var(--color-text-muted)' }} />}
             label="Launch with Config"
             sub="Choose rendering profile"
             onClick={p.onLaunchWithConfig}
@@ -381,14 +381,14 @@ export default function ProjectContextMenu(p: ProjectContextMenuProps): React.Re
 
           <MenuSeparator />
 
-          {/* Organize — submenu trigger */}
+          {/* Organize Ã¢â‚¬â€ submenu trigger */}
           <MenuCategory label="Organize" />
           <SubMenuTrigger
             triggerRef={organizeTriggerRef}
             icon={
               <svg
-                width="13"
-                height="13"
+                width="14"
+                height="14"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -408,7 +408,7 @@ export default function ProjectContextMenu(p: ProjectContextMenuProps): React.Re
           <MenuItem
             icon={
               <Star
-                size={13}
+                size={14}
                 fill={p.isFavorite ? 'currentColor' : 'none'}
                 style={{ color: 'var(--color-text-muted)' }}
               />
@@ -425,12 +425,7 @@ export default function ProjectContextMenu(p: ProjectContextMenuProps): React.Re
           <MenuCategory label="Tools" />
           <SubMenuTrigger
             triggerRef={gitTriggerRef}
-            icon={
-              <GitMerge
-                size={13}
-                style={{ color: 'var(--color-text-muted)' }}
-              />
-            }
+            icon={<GitMerge size={14} style={{ color: 'var(--color-text-muted)' }} />}
             label="Git Tools"
             isOpen={activeSub === 'git'}
             onOpen={() => openSub('git')}
@@ -440,7 +435,7 @@ export default function ProjectContextMenu(p: ProjectContextMenuProps): React.Re
             triggerRef={toolsTriggerRef}
             icon={
               <Wrench
-                size={13}
+                size={14}
                 style={{
                   color: 'var(--color-text-muted)'
                 }}
@@ -455,7 +450,7 @@ export default function ProjectContextMenu(p: ProjectContextMenuProps): React.Re
             triggerRef={engineTriggerRef}
             icon={
               <Cpu
-                size={13}
+                size={14}
                 style={{
                   color: 'var(--color-text-muted)'
                 }}
@@ -470,7 +465,7 @@ export default function ProjectContextMenu(p: ProjectContextMenuProps): React.Re
           <MenuSeparator />
 
           <MenuItem
-            icon={<Trash2 size={13} />}
+            icon={<Trash2 size={14} />}
             label="Erase from Disk"
             sub="Move project folder to Recycle Bin"
             onClick={handleEraseFromDisk}

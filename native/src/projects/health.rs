@@ -210,3 +210,32 @@ pub fn inspect_project_health_deep_native(project_path: String) -> ProjectHealth
     recommendations,
   }
 }
+
+#[napi]
+pub async fn inspect_project_health_deep_native_async(
+  project_path: String,
+) -> ProjectHealthDeepResult {
+  napi::tokio::task::spawn_blocking(move || inspect_project_health_deep_native(project_path))
+    .await
+    .unwrap_or_else(|e| ProjectHealthDeepResult {
+      score: 0,
+      status: "critical".to_string(),
+      uasset_count: 0,
+      umap_count: 0,
+      intermediate_size_bytes: 0.0,
+      intermediate_size_formatted: "0 B".to_string(),
+      saved_size_bytes: 0.0,
+      saved_size_formatted: "0 B".to_string(),
+      has_git: false,
+      has_readme: false,
+      is_cpp: false,
+      has_engine: false,
+      engine_version: "Unknown".to_string(),
+      issues: vec![ProjectHealthIssue {
+        issue_type: "critical".to_string(),
+        message: format!("Health check task failed: {}", e),
+        recommendation: "Retry health inspection.".to_string(),
+      }],
+      recommendations: vec![],
+    })
+}

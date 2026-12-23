@@ -229,6 +229,9 @@ export interface NativeModule {
 
   // ── Deep Project Health ──────────────────────────────────────────────────────
   inspectProjectHealthDeepNative?: (projectPath: string) => NativeDeepProjectHealthReport
+  inspectProjectHealthDeepNativeAsync?: (
+    projectPath: string
+  ) => Promise<NativeDeepProjectHealthReport>
 
   // ── Path Sanitization ────────────────────────────────────────────────────────
   validateIpcPathNative?: (

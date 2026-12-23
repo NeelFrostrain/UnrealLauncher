@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file.
 
 
+## [2.7.0] - 2026-12-23 — `Compact Titlebar & Toolbar · Engine Grid View · Async Native I/O & Health Queue · Dev AI Assistant`
+
+### Added
+
+- **Engine Grid & List Views** (`EnginesPage.tsx`, `enginesPageContent.tsx`, `EngineGridCard.tsx`): Added classic list and compact grid view modes with version sorting, hover-only action hints, and visible scrollbars.
+- **Auto-Refresh on Window Focus** (`ProjectsPage.tsx`, `EnginesPage.tsx`): Automatically refreshes project and engine lists when the application window regains focus.
+- **Async Rust Native File, Command, & Health APIs** (`native/src/projects/files.rs`, `native/src/projects/health.rs`, `projectFiles.ts`, `projectTerminal.ts`, `projectHealth.ts`): Offloaded `list_project_files_native`, `run_project_command_native` (with 30s timeout), `read_project_text_file_native_async`, `write_project_text_file_native_async`, and `inspect_project_health_deep_native_async` to Tokio's blocking pool.
+- **Queued & Cached Project Health Checks** (`healthQueue.ts`, `ProjectCard.tsx`): Added a sequential health queue with 24h `localStorage` caching, 400ms scroll debounce, and an 8s per-job timeout so List View switching and scrolling never stall.
+- **Inline Project Search Bar** (`ProjectsToolbar.tsx`, `ProjectsPage.tsx`): Restored the inline project search bar aligned to the same height next to the `All` / `Favorites` tabs, toggled from the titlebar Search icon.
+- **Ko-fi Support Link & Bottom Highlight Banner** (`Titlebar.tsx`, `HighlightBanner.tsx`, `layout/index.tsx`): Wired the titlebar Support button to open `https://ko-fi.com/neelfrostrain` in the browser and added a warm amber-gradient Ko-fi donation banner at the bottom of the window.
+- **Cloudflare Worker + D1 Analytics Scaffold** (`analytics-worker/`, `src/main/analytics.ts`): Added privacy-safe, anonymous install/open/session-duration analytics with a built-in dark stats dashboard (`/`).
+- **AI Assistant Panel (Alpha, Dev-only)** (`AiChatPanel.tsx`, `aiProviders.ts`, `aiTools.ts`, `commitAi.ts`, `MarkdownMessage.tsx`): Added a resizable dev-mode AI chat panel with multi-chat history dropdown, Google Gemini & Groq free-tier provider support, automatic tool routing, `Commit-AI` (`vendor/Commit-AI` submodule) integration, and README-style Markdown rendering.
+
+### Changed
+
+- **Compact Titlebar & Unified Icon Styling** (`Titlebar.tsx`, `ProjectsToolbar.tsx`, `enginesPageToolbar.tsx`, `Tabs.tsx`): Moved toolbar actions into a compact titlebar Menu dropdown with icon-only Search/Refresh controls, removed icons from tab pills, and unified icon colors across `ProjectContextMenu` and `ProjectCompilerDialog` (with `14px` context menu icons).
+- **Cleaner Project Grid Cards** (`projectCardContent.tsx`, `ProjectCardGrid.tsx`): Removed top `UE <version>` and Git branch pills from project grid cards for a cleaner thumbnail view.
+
+### Fixed
+
+- **List View Scroll & Startup Freeze** (`ProjectsContent.tsx`, `ProjectCard.tsx`, `projectGit.ts`, `useProjectLoader.ts`, `useProjectsPageState.ts`): Eliminated repeated project scans on grid/list switches, chunked async Git status priming, memoized project activity summaries, and prevented synchronous health scans from blocking Electron's main thread.
+
 ## [2.6.9] - 2026-11-04 — `Comprehensive Scaling Architecture · Chromium webFrame Zoom · Multi-Monitor Bounds Restore · Responsive Layout Hardening`
 
 ### Added

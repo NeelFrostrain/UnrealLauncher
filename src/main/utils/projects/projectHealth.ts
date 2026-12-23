@@ -26,9 +26,11 @@ export interface HealthReport {
 export async function checkProjectHealth(projectPath: string): Promise<HealthReport> {
   const native = getNative()
 
-  if (native?.inspectProjectHealthDeepNative) {
+  if (native?.inspectProjectHealthDeepNativeAsync || native?.inspectProjectHealthDeepNative) {
     try {
-      const deepReport = native.inspectProjectHealthDeepNative(projectPath)
+      const deepReport = native.inspectProjectHealthDeepNativeAsync
+        ? await native.inspectProjectHealthDeepNativeAsync(projectPath)
+        : native.inspectProjectHealthDeepNative!(projectPath)
       let hasEngine = deepReport.hasEngine
       const engineVersion = deepReport.engineVersion ?? 'Unknown'
 

@@ -150,9 +150,11 @@ const LayoutWrapper = ({ children }: { children: React.ReactNode }): React.React
         </div>
         <HighlightBanner
           dismissable={false}
-          badge="HIGHLIGHT:"
-          text="Unreal Launcher — edit this highlight text in config.json."
-          linkText=""
+          icon=""
+          badge=""
+          text="One cup of coffee will keep me going on this project and any new ones!"
+          linkText="Buy me a coffee"
+          linkUrl="https://ko-fi.com/neelfrostrain"
         />
       </div>
 

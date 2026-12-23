@@ -74,9 +74,6 @@ const ProjectCardGrid = memo(
           <ProjectCardContent
             displayName={displayName}
             imageSrc={imageSrc}
-            version={version}
-            gitInitialized={state.git.initialized}
-            gitBranch={state.git.branch}
             createdAt={createdAt}
             lastOpenedAt={lastOpenedAt}
             size={size}

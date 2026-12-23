@@ -140,7 +140,9 @@ const Titlebar = ({ aiOpen = false, onToggleAi }: TitlebarProps): React.ReactEle
               </span>
             </button>
             <button
-              onClick={() => setSupportOpen(true)}
+              onClick={() => {
+                void window.electronAPI?.openExternal('https://ko-fi.com/neelfrostrain')
+              }}
               className="group flex items-center h-7 px-2 text-[11px] font-semibold cursor-pointer transition-colors"
               style={{
                 borderRadius: 'var(--radius)',

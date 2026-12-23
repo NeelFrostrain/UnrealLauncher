@@ -59,7 +59,7 @@ export const EngineSubMenu = ({
                 key={e.version}
                 icon={
                   isActive ? (
-                    <Check size={11} style={{ color: 'var(--color-accent)' }} />
+                    <Check size={14} style={{ color: 'var(--color-accent)' }} />
                   ) : undefined
                 }
                 label={e.alias || `Unreal Engine ${v2}`}

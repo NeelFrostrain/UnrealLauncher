@@ -48,14 +48,14 @@ export const OrganizeSubMenu = ({
     >
       <div className="py-1">
         <MenuItem
-          icon={<FolderOpen size={13} style={{ color: 'var(--color-text-muted)' }} />}
+          icon={<FolderOpen size={14} style={{ color: 'var(--color-text-muted)' }} />}
           label="Open Folder"
           sub="Open in file explorer"
           onClick={onOpenDir}
           onClose={onClose}
         />
         <MenuItem
-          icon={<Terminal size={13} style={{ color: 'var(--color-text-muted)' }} />}
+          icon={<Terminal size={14} style={{ color: 'var(--color-text-muted)' }} />}
           label="Open in Terminal"
           sub="Open project folder in terminal"
           onClick={() =>
@@ -67,7 +67,7 @@ export const OrganizeSubMenu = ({
         />
         {gitInitialized && HAS_GITHUB_DESKTOP && (
           <MenuItem
-            icon={<ExternalLink size={13} style={{ color: 'var(--color-text-muted)' }} />}
+            icon={<ExternalLink size={14} style={{ color: 'var(--color-text-muted)' }} />}
             label="Open in GitHub Desktop"
             sub="View repo in GitHub Desktop app"
             onClick={() =>
@@ -80,7 +80,7 @@ export const OrganizeSubMenu = ({
         )}
         <MenuSeparator />
         <MenuItem
-          icon={<Copy size={13} style={{ color: 'var(--color-text-muted)' }} />}
+          icon={<Copy size={14} style={{ color: 'var(--color-text-muted)' }} />}
           label="Copy Path"
           sub={projectPath.split(/[\\/]/).slice(-2).join('/')}
           onClick={() => navigator.clipboard.writeText(projectPath)}
